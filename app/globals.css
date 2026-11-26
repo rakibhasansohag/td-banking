@@ -369,7 +369,90 @@
 
   /* My Banks */
   .my-banks {
-    @apply flex h-screen max-h-screen w-full flex-col gap-8 bg-gray-25 p-8 xl:py-12;
+    @apply flex min-h-0 h-full max-h-full w-full flex-col gap-8 overflow-y-auto bg-gray-25 p-5 sm:p-8 xl:py-12;
+  }
+
+  .my-banks-section {
+    @apply flex min-w-0 flex-col gap-5;
+  }
+
+  .my-banks-section-heading {
+    @apply flex min-w-0 items-end justify-between gap-4;
+  }
+
+  .my-banks-summary {
+    @apply mt-1 text-sm text-gray-600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .my-banks-section-heading .bank-action-ghost {
+    @apply min-h-10 shrink-0 gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-800 transition-colors hover:bg-gray-50;
+  }
+
+  .my-banks-section-heading .bank-action-ghost img {
+    @apply size-4;
+  }
+
+  .my-banks-section-heading .bank-action-ghost span {
+    @apply text-sm font-medium text-gray-800;
+  }
+
+  .bank-account-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    align-items: start;
+    gap: 24px;
+  }
+
+  .bank-account-item {
+    @apply flex min-w-0 flex-col;
+    width: min(100%, 360px);
+  }
+
+  .bank-account-item .bank-card {
+    @apply max-w-none;
+  }
+
+  .share-code-row {
+    @apply mt-3 flex min-w-0 items-center justify-between gap-3 rounded-lg border border-gray-200 bg-white px-3 py-2;
+  }
+
+  .share-code-value {
+    @apply flex min-w-0 flex-col gap-0.5;
+  }
+
+  .share-code-value span {
+    @apply text-xs font-medium text-gray-500;
+  }
+
+  .share-code-value code {
+    @apply block min-w-0 break-all text-xs text-gray-800;
+  }
+
+  .share-code-button {
+    @apply h-9 shrink-0 gap-2 border-gray-300 px-3 text-xs font-medium text-gray-800;
+  }
+
+  .share-code-button svg {
+    @apply size-3.5;
+  }
+
+  @media (max-width: 639px) {
+    .my-banks-section-heading {
+      @apply items-start;
+    }
+
+    .my-banks-section-heading .bank-action-ghost {
+      @apply size-10 justify-center gap-0 p-0;
+    }
+
+    .bank-account-grid {
+      @apply gap-5;
+    }
+
+    .bank-account-item {
+      @apply w-full;
+    }
   }
 
   /* My Banks */

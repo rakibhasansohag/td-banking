@@ -2,10 +2,12 @@ import BankCard from "@/components/BankCard";
 import HeaderBox from "@/components/HeaderBox";
 import AddDemoBank from "@/components/AddDemoBank";
 import { getBankingPageData } from "@/lib/banking-data";
+import { formatAmount } from "@/lib/utils";
 
 export default async function MyBanks() {
   const { user, accounts } = await getBankingPageData();
   const userName = user?.name || "User";
+  const totalBalance = accounts.reduce((total, account) => total + account.currentBalance, 0);
 
   return (
     <section className="flex min-w-0">
@@ -15,10 +17,19 @@ export default async function MyBanks() {
           subtext="Manage your simulated bank accounts."
         />
 
-        <div className="space-y-4">
-          <h2 className="header-2">Your accounts</h2>
+        <div className="my-banks-section">
+          <div className="my-banks-section-heading">
+            <div>
+              <h2 className="header-2">Your accounts</h2>
+              <p className="my-banks-summary">
+                {accounts.length} {accounts.length === 1 ? "account" : "accounts"}
+                {accounts.length > 0 && <> · {formatAmount(totalBalance)} total</>}
+              </p>
+            </div>
+            {accounts.length > 0 && <AddDemoBank variant="ghost" label="Add account" />}
+          </div>
           {accounts.length ? (
-            <div className="flex flex-wrap gap-6">
+            <div className="bank-account-grid">
               {accounts.map((account) => (
                 <BankCard key={account.id} account={account} userName={userName} />
               ))}
