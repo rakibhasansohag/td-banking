@@ -172,8 +172,10 @@ export function countTransactionCategories(
 }
 
 export const authFormSchema = (type: string) => z.object({
-  firstName: type === 'sign-in' ? z.string().optional() : z.string().trim().min(1).max(50),
-  lastName: type === 'sign-in' ? z.string().optional() : z.string().trim().min(1).max(50),
-  email: z.string().email(),
-  password: z.string().min(8).max(128),
-})
+  firstName: type === "sign-in" ? z.string().optional() : z.string().trim().min(1, "Enter your first name.").max(50),
+  lastName: type === "sign-in" ? z.string().optional() : z.string().trim().min(1, "Enter your last name.").max(50),
+  email: z.string().trim().email("Enter a valid email address.").max(254),
+  password: z.string().min(type === "sign-in" ? 1 : 8, type === "sign-in" ? "Enter your password." : "Use at least 8 characters.").max(128),
+}).refine(({ firstName, lastName }) => (firstName?.length ?? 0) + (lastName?.length ?? 0) < 100, {
+  path: ["lastName"], message: "Keep your full name within 100 characters, including the space.",
+});

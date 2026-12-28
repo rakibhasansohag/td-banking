@@ -1,163 +1,80 @@
 "use client";
-import Image from "next/image";
+
+import { useState } from "react";
 import Link from "next/link";
-import React, { useState } from "react";
-
-import { z } from "zod";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { useRouter } from "next/navigation";
+import { Loader2 } from "lucide-react";
 import { useForm } from "react-hook-form";
-
+import { zodResolver } from "@hookform/resolvers/zod";
+import { signIn, signUp } from "@/lib/actions/auth.actions";
+import { authFormSchema } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Form } from "@/components/ui/form";
 import CustomInput from "./CustomInput";
-import { authFormSchema } from "@/lib/utils";
-import { Loader2 } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { signIn, signUp } from "@/lib/actions/auth.actions";
-import { toast } from "sonner";
 
-const AuthForm = ({ type }: { type: string }) => {
+export default function AuthForm({ type }: { type: "sign-in" | "sign-up" }) {
   const router = useRouter();
-  const [isLoading, setIsLoading] = useState(false);
-
-  const formSchema = authFormSchema(type);
-
-  // 1. Define your form.
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
-    defaultValues: {
-      firstName: "",
-      lastName: "",
-      email: "",
-      password: "",
-    },
+  const register = type === "sign-up";
+  const [pending, setPending] = useState(false);
+  const form = useForm({
+    resolver: zodResolver(authFormSchema(type)),
+    defaultValues: { firstName: "", lastName: "", email: "", password: "" },
   });
 
-  // 2. Define a submit handler.
-  const onSubmit = async (data: z.infer<typeof formSchema>) => {
-    setIsLoading(true);
-
+  const submit = form.handleSubmit(async ({ email, password, firstName, lastName }) => {
+    if (pending) return;
+    setPending(true);
     try {
-      if (type === "sign-up") {
-        await signUp({
-          email: data.email,
-          password: data.password,
-          name: `${data.firstName} ${data.lastName}`.trim(),
-        });
+      if (register) {
+        await signUp({ email, password, name: `${firstName} ${lastName}`.trim() });
       } else {
-        await signIn({
-          email: data.email,
-          password: data.password,
-        });
+        await signIn({ email, password });
       }
-
-      toast.success(type === "sign-in" ? "Sign In Successful" : "Sign Up Successful");
       router.replace("/");
       router.refresh();
     } catch {
-      toast.error(
-        type === "sign-in"
-          ? "Check your email and password and try again."
-          : "Could not create your account. Check the details and try again."
-      );
-    } finally {
-      setIsLoading(false);
+      setPending(false);
+      form.setError("root", {
+        message: register
+          ? "We couldn’t create your account. Check your details or try signing in."
+          : "We couldn’t sign you in. Check your email and password and try again.",
+      });
     }
-  };
+  });
 
   return (
-    <section className="auth-form">
-      <header className="flex flex-col gap-5 md:gap-8">
-        <Link href="/" className="cursor-pointer flex items-center gap-1">
-          <Image
-            src="/icons/logo.svg"
-            width={34}
-            height={34}
-            alt="TD Banking logo"
-          />
-          <span className="text-26 font-ibm-plex-serif font-bold text-black-1">
-            TD Banking
-          </span>
+    <section aria-labelledby="auth-heading">
+      <h1 id="auth-heading" className="text-3xl font-semibold tracking-tight text-gray-950 sm:text-4xl">
+        {register ? "Create your account" : "Welcome back"}
+      </h1>
+      <p className="mt-2 text-base leading-6 text-gray-600">
+        {register ? "Try transfers and track spending with simulated money." : "Sign in to your TD Banking demo account."}
+      </p>
+      <Form {...form}>
+        <form noValidate onSubmit={submit} aria-busy={pending} className="mt-7 space-y-5">
+          {register && (
+            <div className="grid gap-5 min-[400px]:grid-cols-2 min-[400px]:gap-4">
+              <CustomInput control={form.control} name="firstName" label="First name" autoComplete="given-name" />
+              <CustomInput control={form.control} name="lastName" label="Last name" autoComplete="family-name" />
+            </div>
+          )}
+          <CustomInput control={form.control} name="email" label="Email address" autoComplete="username" placeholder="you@example.com" />
+          <CustomInput control={form.control} name="password" label="Password" autoComplete={register ? "new-password" : "current-password"} />
+          {form.formState.errors.root && (
+            <p role="alert" className="text-sm text-red-700">{form.formState.errors.root.message}</p>
+          )}
+          <Button type="submit" disabled={pending} className="h-12 w-full gap-2 rounded-lg bg-blue-700 text-base font-semibold text-white hover:bg-blue-800 focus-visible:ring-blue-600">
+            {pending && <Loader2 size={18} className="motion-safe:animate-spin" aria-hidden />}
+            {register ? (pending ? "Creating account…" : "Create account") : (pending ? "Signing in…" : "Sign in")}
+          </Button>
+        </form>
+      </Form>
+      <p className="mt-6 text-center text-sm text-gray-600">
+        {register ? "Already have an account?" : "New to TD Banking?"}{" "}
+        <Link href={register ? "/sign-in" : "/sign-up"} className="font-semibold text-blue-700 underline-offset-4 hover:underline">
+          {register ? "Sign in" : "Create an account"}
         </Link>
-
-        <div className="flex flex-col gap-1 md:gap-3">
-          <h1 className="text-24 lg:text-36 font-semibold text-gray-900">
-            {type === "sign-in" ? "Sign In" : "Sign Up"}
-          </h1>
-          <p className="text-16 font-normal text-gray-600">
-            {type === "sign-in" ? "Sign in to manage your demo accounts." : "Explore banking with simulated money. No real bank details needed."}
-          </p>
-        </div>
-      </header>
-      <>
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-              {type === "sign-up" && (
-                <>
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <CustomInput
-                      control={form.control}
-                      name="firstName"
-                      label="First Name"
-                      placeholder="Enter Your First Name"
-                    />
-                    <CustomInput
-                      control={form.control}
-                      name="lastName"
-                      label="Last Name"
-                      placeholder="Enter Your Last Name"
-                    />
-                  </div>
-                </>
-              )}
-
-              <CustomInput
-                control={form.control}
-                name="email"
-                label="Email"
-                placeholder="Enter your email"
-              />
-
-              <CustomInput
-                control={form.control}
-                name="password"
-                label="Password"
-                placeholder="Enter your password"
-              />
-
-              <div className="flex flex-col gap-4">
-                <Button type="submit" disabled={isLoading} className="form-btn">
-                  {isLoading ? (
-                    <>
-                      <Loader2 size={20} className="animate-spin" /> &nbsp;
-                      Loading...
-                    </>
-                  ) : type === "sign-in" ? (
-                    "Sign In"
-                  ) : (
-                    "Sign Up"
-                  )}
-                </Button>
-              </div>
-            </form>
-          </Form>
-
-          <footer className="flex justify-center gap-1">
-            <p className="text-14 font-normal text-gray-600">
-              {type === "sign-in"
-                ? "Don't have an account?"
-                : "Already have an account?"}
-            </p>
-            <Link
-              href={type === "sign-in" ? "/sign-up" : "/sign-in"}
-              className="form-link"
-            >
-              {type === "sign-in" ? "Sign up" : "Sign in"}
-            </Link>
-          </footer>
-      </>
+      </p>
     </section>
   );
-};
-
-export default AuthForm;
+}
