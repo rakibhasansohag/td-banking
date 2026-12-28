@@ -13,9 +13,11 @@ export async function searchTransferRecipients(query: string): Promise<TransferR
   const user = await getLoggedInUser();
   if (!user) return [];
   if (user.preview) {
-    return (await getDemoRecipients()).filter(r =>
+    const contacts = await getDemoRecipients();
+    if (!term) return contacts;
+    return contacts.filter(r =>
       r.email.includes(term) || r.code.toLowerCase().includes(term)
-    ).slice(0, term ? 6 : 5);
+    ).slice(0, 6);
   }
 
   const result = await getDatabase().query<TransferRecipient>(`
