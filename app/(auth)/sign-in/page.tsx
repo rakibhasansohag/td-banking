@@ -1,11 +1,7 @@
 import AuthForm from "@/components/AuthForm";
 
-const SignIn = () => {
-  return (
-    <section className="flex-center size-full max-sm:px-6 ">
-      <AuthForm type="sign-in" />
-    </section>
-  );
-};
+export const metadata = { title: "Sign in | TD Banking" };
 
-export default SignIn;
+export default function SignIn() {
+  return <AuthForm type="sign-in" />;
+}
