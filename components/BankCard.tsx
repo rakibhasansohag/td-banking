@@ -4,7 +4,7 @@ import type { BankingAccount } from "@/lib/banking";
 import { formatAmount } from "@/lib/utils";
 import Copy from "./Copy";
 
-export default function BankCard({ account, preview }: { preview?: boolean; account: BankingAccount }) {
+export default function BankCard({ account }: { account: BankingAccount }) {
   return (
     <article className="min-w-0 space-y-3">
       <Link href={`/transaction-history?id=${account.id}`} className="bank-card group" data-type={account.subtype}>
@@ -24,7 +24,7 @@ export default function BankCard({ account, preview }: { preview?: boolean; acco
           </span>
         </div>
       </Link>
-      {!preview && <Copy title={account.shareableId} mask={account.mask} />}
+      <Copy title={account.shareableId} mask={account.mask} />
     </article>
   );
 }

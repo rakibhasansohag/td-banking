@@ -12,7 +12,7 @@ export default async function MyBanks() {
     <section className="my-banks">
       <HeaderBox
         title="My Bank Accounts"
-        subtext={user?.preview ? "Select a sample account to explore its history." : "To receive a demo transfer, give the sender your email and the share code for the account below."}
+        subtext={user?.preview ? "Select a card to see its history. You can move money between these accounts in Transfer Funds." : "To receive a demo transfer, give the sender your email and the share code for the account below."}
       />
 
       <div className="space-y-5">
@@ -24,12 +24,12 @@ export default async function MyBanks() {
               {accounts.length > 0 && <> · {formatAmount(totalBalance)} total</>}
             </p>
           </div>
-          {!user?.preview && accounts.length > 0 && <AddDemoBank variant="ghost" label="Add account" />}
+          {accounts.length > 0 && <AddDemoBank variant="ghost" label="Add account" />}
         </div>
         {accounts.length ? (
           <div className="bank-account-grid">
             {accounts.map((account) => (
-              <BankCard key={account.id} account={account} preview={user?.preview} />
+              <BankCard key={account.id} account={account} />
             ))}
           </div>
         ) : (

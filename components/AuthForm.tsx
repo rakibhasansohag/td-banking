@@ -88,7 +88,7 @@ export default function AuthForm({ type }: { type: "sign-in" | "sign-up" }) {
             }}>
             {previewing ? "Opening demo…" : "Try the demo"}
           </Button>
-          <p className="mt-2 text-center text-xs text-gray-600">Explore sample accounts without signing up.</p>
+          <p className="mt-2 text-center text-xs leading-5 text-gray-600">Try a transfer without signing up. Your demo resets after 30 minutes.</p>
         </div>
       )}
       <p className="mt-6 text-center text-sm text-gray-600">
