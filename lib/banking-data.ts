@@ -1,3 +1,4 @@
+import { dhakaDate, type HistoryFilters } from "./history";
 import { sampleBanking, previewActive } from "./demo";
 import "server-only";
 
@@ -65,16 +66,17 @@ export async function getAccountActivityPage({
   accountId,
   page = 1,
   limit = 10,
+  filters,
 }: {
   ownerUserId: string;
   accountId?: string;
   page?: number;
   limit?: number;
+  filters?: HistoryFilters;
 }) {
   const result = await previewActive()
-    ? { page: 1, totalPages: 1, transactions: sampleBanking().activity.filter(row =>
-        !accountId || !["checking", "savings"].includes(accountId) || row.accountId === accountId) }
-    : await listAccountActivity(getDatabase(), { ownerUserId, accountId, page, limit });
+    ? previewActivity(accountId, filters, page, limit)
+    : await listAccountActivity(getDatabase(), { ownerUserId, accountId, page, limit, filters });
   return {
     ...result,
     transactions: result.transactions.map((transaction) => ({
@@ -84,4 +86,19 @@ export async function getAccountActivityPage({
       image: "",
     })),
   };
+}
+
+function previewActivity(accountId: string | undefined, filters: HistoryFilters | undefined, page: number, limit: number) {
+  const { accounts, activity } = sampleBanking();
+  const selected = accounts.find(account => account.id === accountId);
+  const rows = activity.filter(row => {
+    if (selected && row.accountId !== selected.id) return false;
+    if (!filters) return true;
+    const day = dhakaDate(row.date);
+    if ((filters.from && day < filters.from) || (filters.to && day > filters.to)) return false;
+    return [row.name, row.category, row.paymentChannel].some(value => value.toLowerCase().includes(filters.q.toLowerCase()));
+  });
+  const totalPages = Math.ceil(rows.length / limit);
+  const current = Math.min(page, Math.max(1, totalPages));
+  return { page: current, totalPages, totalRows: rows.length, transactions: rows.slice((current - 1) * limit, current * limit) };
 }

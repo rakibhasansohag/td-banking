@@ -1,3 +1,4 @@
+import type { HistoryFilters } from "./history.ts";
 import { randomBytes, randomInt, randomUUID } from "node:crypto";
 import type { Pool, PoolClient } from "pg";
 
@@ -46,7 +47,7 @@ export type BankingActivity = {
   transferId: string | null;
 };
 
-export type ActivityPage = { transactions: BankingActivity[]; page: number; totalPages: number };
+export type ActivityPage = { transactions: BankingActivity[]; page: number; totalPages: number; totalRows: number };
 
 function assertText(value: string, label: string, max = 200): string {
   if (typeof value !== "string" || !value.trim() || value.length > max) {
@@ -243,7 +244,7 @@ export async function listBankingAccounts(pool: Pool, ownerUserId: string): Prom
 
 export async function listAccountActivity(
   pool: Pool,
-  input: { ownerUserId: string; accountId?: string; page?: number; limit?: number },
+  input: { ownerUserId: string; accountId?: string; page?: number; limit?: number; filters?: HistoryFilters },
 ): Promise<ActivityPage> {
   const owner = assertText(input.ownerUserId, "Owner user ID");
   const accountId = input.accountId === undefined ? null : assertText(input.accountId, "Account ID");
@@ -255,22 +256,29 @@ export async function listAccountActivity(
     WITH owned AS (
       SELECT id FROM banking_accounts
       WHERE owner_user_id = $2 AND ($1::text IS NULL OR id = $1)
-    ), activity_count AS (
-      SELECT COUNT(*) AS total FROM banking_ledger_entries ledger
+    ), matching AS NOT MATERIALIZED (
+      SELECT ledger.* FROM banking_ledger_entries ledger
       JOIN owned ON owned.id = ledger.account_id
+      WHERE ($5::text = '' OR strpos(lower(ledger.description), lower($5)) > 0
+        OR strpos(lower(ledger.category), lower($5)) > 0
+        OR strpos(lower(ledger.payment_channel), lower($5)) > 0)
+        AND ($6::date IS NULL OR ledger.created_at >= ($6::date::timestamp AT TIME ZONE 'Asia/Dhaka'))
+        AND ($7::date IS NULL OR ledger.created_at < (($7::date + 1)::timestamp AT TIME ZONE 'Asia/Dhaka'))
+    ), activity_count AS (
+      SELECT COUNT(*) AS total FROM matching
     )
     SELECT activity_count.total, entry.*
     FROM activity_count
     LEFT JOIN LATERAL (
-      SELECT ledger.* FROM banking_ledger_entries ledger
-      JOIN owned ON owned.id = ledger.account_id
+      SELECT ledger.* FROM matching ledger
       ORDER BY ledger.created_at DESC, ledger.id DESC
       LIMIT $3::integer
       OFFSET LEAST(($4::bigint - 1)::numeric * $3::integer,
         (GREATEST(activity_count.total, 1) - 1) / $3::integer * $3::integer)::bigint
     ) entry ON true
     WHERE $1::text IS NULL OR EXISTS (SELECT 1 FROM owned)
-    ORDER BY entry.created_at DESC, entry.id DESC`, [accountId, owner, limit, page]);
+    ORDER BY entry.created_at DESC, entry.id DESC`, [accountId, owner, limit, page,
+      input.filters?.q || "", input.filters?.from || null, input.filters?.to || null]);
   if (!result.rows.length) throw new BankingError("ACCOUNT_NOT_FOUND", "Account was not found.");
   const totalRows = Number(result.rows[0].total);
   if (!Number.isSafeInteger(totalRows)) throw new BankingError("DATA_INTEGRITY", "Activity count exceeds supported range.");
@@ -285,7 +293,7 @@ export async function listAccountActivity(
       transferId: row.transfer_id == null ? null : String(row.transfer_id),
     };
   });
-  return { transactions, page: currentPage, totalPages };
+  return { transactions, page: currentPage, totalPages, totalRows };
 }
 
 export type TransferFundsInput = {
