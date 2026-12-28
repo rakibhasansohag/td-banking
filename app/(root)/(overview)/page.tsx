@@ -4,6 +4,8 @@ import AddDemoBank from "@/components/AddDemoBank";
 import RecentTransactions from "@/components/RecentTransactions";
 import TotalBalanceBox from "@/components/TotalBalanceBox";
 import WeeklyCashFlow from "@/components/WeeklyCashFlow";
+import MonthlySpending from "@/components/MonthlySpending";
+import { getMonthlySpending } from "@/lib/monthly-spending";
 import {
   getAccountActivityPage,
   getBankingPageData,
@@ -20,12 +22,13 @@ export default async function Home({ searchParams }: PageProps) {
   const totalBalance = accounts.reduce((total, account) => total + Math.round(account.currentBalance * 100), 0) / 100;
   const selectedAccount = accounts.find((account) => account.id === requestedId) ?? accounts[0];
   const safePage = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
-  const [activity, cashFlow] = user && selectedAccount
+  const [activity, cashFlow, spending] = user && selectedAccount
     ? await Promise.all([
       getAccountActivityPage({ ownerUserId: user.$id, accountId: selectedAccount.id, page: safePage, limit: 10 }),
       getWeeklyCashFlow(user.$id),
+      getMonthlySpending(user),
     ])
-    : [{ transactions: [], page: 1, totalPages: 0 }, []];
+    : [{ transactions: [], page: 1, totalPages: 0 }, [], null];
 
   return (
     <section className="home min-w-0">
@@ -48,6 +51,7 @@ export default async function Home({ searchParams }: PageProps) {
               <WeeklyCashFlow days={cashFlow} />
             </div>
           )}
+          {spending && <MonthlySpending summary={spending} />}
         </header>
         {selectedAccount ? <RecentTransactions
           accounts={accounts}

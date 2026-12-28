@@ -41,6 +41,15 @@ export default function LoadingOverview() {
               <Skeleton className="h-3 w-24" />
             </div>
           </div>
+          <div className="grid gap-5 rounded-2xl border border-gray-200 bg-white p-4 sm:p-5 lg:grid-cols-[2fr_3fr]">
+            <div className="space-y-3">
+              <p className="text-sm font-semibold text-gray-900">Monthly spending</p>
+              <Skeleton className="h-7 w-28" /><Skeleton className="h-4 w-48 max-w-full" />
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {[0, 1, 2, 3].map(key => <Skeleton key={key} className="h-10 w-full" />)}
+            </div>
+          </div>
         </header>
         <div className="recent-transactions">
           <h2 className="recent-transactions-label">Recent transactions</h2>
