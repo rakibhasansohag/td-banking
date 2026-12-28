@@ -1,66 +1,30 @@
-import { formatAmount } from "@/lib/utils";
-import Image from "next/image";
+import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
-import React from "react";
-import Copy from "./Copy";
 import type { BankingAccount } from "@/lib/banking";
+import { formatAmount } from "@/lib/utils";
+import Copy from "./Copy";
 
-const BankCard = ({
-  account,
-  userName,
-  showBalance = true,
-}: { account: BankingAccount; userName: string; showBalance?: boolean }) => {
+export default function BankCard({ account }: { account: BankingAccount }) {
   return (
-    <article className="bank-account-item">
-      <Link
-        href={`/transaction-history/?id=${account.id}`}
-        className="bank-card"
-        aria-label={`View activity for ${account.name}, ending in ${account.mask}`}
-      >
-        <div className="bank-card_content">
+    <article className="min-w-0 space-y-3">
+      <Link href={`/transaction-history?id=${account.id}`} className="bank-card group" data-type={account.subtype}>
+        <div>
+          <p className="mb-1 text-sm tabular-nums text-white/90">
+            <span className="capitalize">{account.subtype}</span> · Ending in {account.mask}
+          </p>
+          <h3 className="break-words text-lg font-semibold">{account.name}</h3>
+        </div>
+        <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h3 className="truncate text-16 font-semibold text-white">{account.name}</h3>
-            <p className="mt-1 text-xs capitalize text-white/80">{account.subtype} account</p>
-            <p className="font-ibm-plex-serif font-black text-white">
-              {formatAmount(account.currentBalance)}
-            </p>
+            <p className="text-xs text-white/90">Available balance</p>
+            <p className="text-2xl font-semibold tabular-nums">{formatAmount(account.availableBalance)}</p>
           </div>
-
-          <div className="flex flex-col gap-2">
-            <div className="flex justify-between">
-              <span className="truncate text-12 font-semibold text-white">{userName}</span>
-              <span className="text-12 font-semibold text-white">SIMULATED</span>
-            </div>
-            <p className="text-14 font-semibold tracking-[1.1px] text-white">
-              Account ending in <span className="text-16">{account.mask}</span>
-            </p>
-          </div>
+          <span className="flex items-center gap-1 py-1 text-sm font-medium group-hover:underline">
+            History <ArrowUpRight className="size-4" aria-hidden />
+          </span>
         </div>
-
-        <div className="bank-card_icon">
-          <Image src="/icons/Paypass.svg" width={20} height={24} alt="" aria-hidden="true" />
-          <Image
-            src="/icons/mastercard.svg"
-            width={45}
-            height={32}
-            alt="Simulated payment card"
-            className="ml-5"
-          />
-        </div>
-
-        <Image
-          src="/icons/lines.png"
-          width={316}
-          height={190}
-          alt=""
-          aria-hidden="true"
-          className="pointer-events-none absolute left-0 top-0"
-        />
       </Link>
-
-      {showBalance && <Copy title={account.shareableId} />}
+      <Copy title={account.shareableId} mask={account.mask} />
     </article>
   );
-};
-
-export default BankCard;
+}

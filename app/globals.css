@@ -367,95 +367,23 @@
     @apply block h-full rounded-full bg-gray-700;
   }
 
-  /* My Banks */
   .my-banks {
-    @apply flex min-h-0 h-full max-h-full w-full flex-col gap-8 overflow-y-auto bg-gray-25 p-5 sm:p-8 xl:py-12;
-  }
-
-  .my-banks-section {
-    @apply flex min-w-0 flex-col gap-5;
-  }
-
-  .my-banks-section-heading {
-    @apply flex min-w-0 items-end justify-between gap-4;
-  }
-
-  .my-banks-summary {
-    @apply mt-1 text-sm text-gray-600;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .my-banks-section-heading .bank-action-ghost {
-    @apply min-h-10 shrink-0 gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-800 transition-colors hover:bg-gray-50;
-  }
-
-  .my-banks-section-heading .bank-action-ghost img {
-    @apply size-4;
-  }
-
-  .my-banks-section-heading .bank-action-ghost span {
-    @apply text-sm font-medium text-gray-800;
+    @apply flex min-h-0 min-w-0 flex-1 flex-col gap-6 overflow-y-auto bg-gray-25 p-5 sm:p-8 xl:py-12;
   }
 
   .bank-account-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
-    align-items: start;
-    gap: 24px;
+    @apply grid gap-5;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
   }
 
-  .bank-account-item {
-    @apply flex min-w-0 flex-col;
-    width: min(100%, 360px);
+  .bank-card {
+    @apply relative flex min-h-44 flex-col justify-between gap-6 overflow-hidden rounded-xl bg-[#10376b] p-5 text-white focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2;
+    background-image: url('/icons/lines.png');
+    background-size: cover;
   }
 
-  .bank-account-item .bank-card {
-    @apply max-w-none;
-  }
+  .bank-card[data-type="savings"] { background-color: #145956; }
 
-  .share-code-row {
-    @apply mt-3 flex min-w-0 items-center justify-between gap-3 rounded-lg border border-gray-200 bg-white px-3 py-2;
-  }
-
-  .share-code-value {
-    @apply flex min-w-0 flex-col gap-0.5;
-  }
-
-  .share-code-value span {
-    @apply text-xs font-medium text-gray-500;
-  }
-
-  .share-code-value code {
-    @apply block min-w-0 break-all text-xs text-gray-800;
-  }
-
-  .share-code-button {
-    @apply h-9 shrink-0 gap-2 border-gray-300 px-3 text-xs font-medium text-gray-800;
-  }
-
-  .share-code-button svg {
-    @apply size-3.5;
-  }
-
-  @media (max-width: 639px) {
-    .my-banks-section-heading {
-      @apply items-start;
-    }
-
-    .my-banks-section-heading .bank-action-ghost {
-      @apply size-10 justify-center gap-0 p-0;
-    }
-
-    .bank-account-grid {
-      @apply gap-5;
-    }
-
-    .bank-account-item {
-      @apply w-full;
-    }
-  }
-
-  /* My Banks */
   .transactions {
     @apply flex min-w-0 max-h-screen w-full flex-1 flex-col gap-8 overflow-y-scroll bg-gray-25 p-5 sm:p-8 xl:py-12;
   }
@@ -482,19 +410,6 @@
 
   .header-box-subtext {
     @apply text-14 lg:text-16 font-normal text-gray-600;
-  }
-
-  /* Bank Card */
-  .bank-card {
-    @apply relative flex h-[190px] w-full max-w-[320px] justify-between rounded-[20px] border border-white bg-bank-gradient shadow-creditCard backdrop-blur-[6px];
-  }
-
-  .bank-card_content {
-    @apply relative z-10 flex size-full max-w-[228px] flex-col justify-between rounded-l-[20px] bg-gray-700 bg-bank-gradient px-5 pb-4 pt-5;
-  }
-
-  .bank-card_icon {
-    @apply flex size-full flex-1 flex-col items-end justify-between rounded-r-[20px] bg-bank-gradient bg-cover bg-center bg-no-repeat py-5 pr-5;
   }
 
   /* Bank Info */
