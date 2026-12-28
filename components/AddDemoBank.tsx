@@ -66,8 +66,9 @@ export default function AddDemoBank({ variant = "default", collapsed = false, la
           type="button"
           aria-label={label}
           title={collapsed ? label : undefined}
+          size={variant === "sidebar" ? null : "default"}
           className={cn(
-            variant === "sidebar" ? "sidebar-link h-auto w-full bg-transparent p-3 hover:bg-gray-50" : `bank-action-${variant}`,
+            variant === "sidebar" ? "sidebar-link w-full bg-transparent hover:bg-gray-50" : `bank-action-${variant}`,
             variant === "sidebar" && "justify-start",
           )}
         >
