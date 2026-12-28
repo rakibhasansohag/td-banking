@@ -32,6 +32,15 @@
 }
 
 @theme {
+  --color-black-1: #00214f;
+  --color-black-2: #344054;
+  --color-gray-25: #fcfcfd;
+  --color-gray-200: #eaecf0;
+  --color-gray-300: #d0d5dd;
+  --color-gray-500: #667085;
+  --color-gray-600: #475467;
+  --color-gray-700: #344054;
+  --color-gray-900: #101828;
   --default-ring-width: 3px;
   --default-ring-color: var(--color-blue-500);
 }
