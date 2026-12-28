@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic";
 
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import type { CSSProperties } from "react";
 import "@fontsource-variable/inter";
 import "@fontsource/ibm-plex-serif/400.css";
@@ -21,13 +22,13 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className={(await cookies()).get("td-theme")?.value === "Dark" ? "dark" : undefined}>
       <body style={fontVariables}>
         <Toaster position="top-center" expand={false} richColors />
         {children}

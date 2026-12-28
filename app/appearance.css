@@ -1,0 +1,37 @@
+body { color: var(--color-gray-900); }
+:focus-visible { outline: 2px solid #3686ed; outline-offset: 2px; }
+
+html.dark {
+  color-scheme: dark;
+  --color-white: #142134;
+  --color-gray-25: #0b1321;
+  --color-gray-50: #101b2c;
+  --color-gray-100: #1d2c42;
+  --color-gray-200: #304058;
+  --color-gray-300: #485b75;
+  --color-gray-400: #91a2b9;
+  --color-gray-500: #a5b5ca;
+  --color-gray-600: #b6c4d7;
+  --color-gray-700: #cdd9e9;
+  --color-gray-800: #e1e9f4;
+  --color-gray-900: #eef4ff;
+  --color-gray-950: #f8faff;
+  --color-black-1: #eff6ff;
+  --color-black-2: #cfdaeb;
+  --color-blue-25: #12223b;
+  --color-blue-50: #142948;
+  --color-blue-100: #203c63;
+  --color-blue-200: #34567f;
+  background: #0b1321;
+}
+
+.dark :is(.text-white, .bank-card, .dashboard-transfer-link, .payment-transfer_btn, .sidebar-label.\!text-white, .bank-action-primary) { color: #fff; }
+.dark .bank-card p { color: #f1f6ff; }
+.dark :is(.text-blue-600, .text-blue-700, .text-blue-800, .text-blue-900, .text-blue-950) { color: #93c5fd; }
+.dark :is(.text-success-700, .text-green-700, .text-emerald-700) { color: #6ee7b7; }
+.dark :is(.text-red-500, .text-red-600, .text-red-700) { color: #fda4af; }
+.dark :is(.bg-gray-900, .bg-gray-800, .dashboard-transfer-link) { background-color: #233c60; }
+.dark .dashboard-transfer-link:hover { background-color: #315380; }
+.dark [data-state="open"].fixed.inset-0 { background-color: rgb(0 5 14 / 65%); }
+.dark :is(.sidebar-link:not([aria-current]), .footer_image, .root-layout button) img { filter: brightness(1.85); }
+.dark :is(input, textarea)::placeholder { color: #97a9c0; }

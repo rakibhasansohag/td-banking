@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @config "../tailwind.config.js";
 
+@import "./appearance.css";
+
 .overview-summary {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
 }
