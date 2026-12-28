@@ -101,7 +101,7 @@ const PaymentTransferForm = ({ accounts, preview }: { preview?: boolean; account
   };
 
   const handleFormSubmit = form.handleSubmit(data => {
-    if (preview || sending.current) return;
+    if (preview || isLoading) return;
     setStatus(null);
     setReview(data);
   });
