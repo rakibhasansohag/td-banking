@@ -10,6 +10,8 @@ Open [TD Banking](https://td-banking.rakibhasansohag.com/sign-in) and choose **T
 - Open **My Banks** and select a card to see its history. Choose **All accounts** to see both ledgers.
 - The preview uses temporary, read-only sample data. To create accounts or send simulated transfers, register and use a second demo user as the recipient.
 
+[Watch the 26-second walkthrough](https://res.cloudinary.com/rakibhasan/video/upload/v1798437849/portfolio/projects/td-banking/media/td-banking.mp4) · [Captions](public/media/td-banking.srt)
+
 ## How it works
 
 Next.js renders the dashboard and handles form submissions. Better Auth manages registered sessions. PostgreSQL stores balances in cents and records both sides of a transfer in one transaction. Each request carries an idempotency key so a retry cannot post the same transfer twice.
