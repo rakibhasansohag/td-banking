@@ -1,7 +1,7 @@
 "use server";
 
-import { demoCookie, demoUser, previewActive } from "../demo";
-import { cookies, headers } from "next/headers";
+import { beginDemo, endDemo, getDemoUser, previewActive } from "../demo";
+import { headers } from "next/headers";
 import { cache } from "react";
 import { z } from "zod";
 import { getAuth } from "../auth";
@@ -46,7 +46,7 @@ export async function signUp(input: { email: string; password: string; name: str
     headers: await headers(),
   });
 
-  (await cookies()).delete(demoCookie);
+  await endDemo();
   return toUserView(result.user);
 }
 
@@ -63,12 +63,12 @@ export async function signIn(input: { email: string; password: string }) {
     headers: await headers(),
   });
 
-  (await cookies()).delete(demoCookie);
+  await endDemo();
   return toUserView(result.user);
 }
 
 const readSessionUser = cache(async (): Promise<AuthUserView | null> => {
-  if (await previewActive()) return demoUser;
+  if (await previewActive()) return getDemoUser();
   const session = await getAuth().api.getSession({ headers: await headers() });
   return session?.user ? toUserView(session.user) : null;
 });
@@ -79,7 +79,7 @@ export async function getLoggedInUser(): Promise<AuthUserView | null> {
 
 export async function logoutAccount(): Promise<boolean> {
   if (await previewActive()) {
-    (await cookies()).delete(demoCookie);
+    await endDemo();
     return true;
   }
   await getAuth().api.signOut({ headers: await headers() });
@@ -88,7 +88,9 @@ export async function logoutAccount(): Promise<boolean> {
 
 export async function startPreview() {
   if (await getLoggedInUser()) return;
-  (await cookies()).set(demoCookie, "1", {
-    httpOnly: true, sameSite: "lax", path: "/", secure: process.env.NODE_ENV === "production", maxAge: 3600,
-  });
+  await beginDemo();
+}
+
+export async function resetDemo() {
+  if (await previewActive()) await beginDemo();
 }

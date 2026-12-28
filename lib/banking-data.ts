@@ -1,5 +1,5 @@
 import { dhakaDate, type HistoryFilters } from "./history";
-import { sampleBanking, previewActive } from "./demo";
+import { getDemoBanking, previewActive } from "./demo";
 import "server-only";
 
 import { getDatabase } from "@/lib/database";
@@ -21,7 +21,7 @@ export type UiTransaction = BankingActivity & {
 export type CashFlowDay = { day: string; moneyIn: number; moneyOut: number };
 
 export async function getWeeklyCashFlow(ownerUserId: string): Promise<CashFlowDay[]> {
-  if (await previewActive()) return sampleBanking().days;
+  if (await previewActive()) return (await getDemoBanking()).days;
   const result = await getDatabase().query<{ day: string; incoming: string; outgoing: string }>(`
     WITH period AS (
       SELECT (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Dhaka')::date AS today
@@ -55,7 +55,7 @@ export async function getBankingPageData() {
   const user: AuthUserView | null = await getLoggedInUser();
   if (!user) return { user: null, accounts: [] as BankingAccount[] };
 
-  if (user.preview) return { user, accounts: sampleBanking().accounts };
+  if (user.preview) return { user, accounts: (await getDemoBanking()).accounts };
   const db = getDatabase();
   const accounts = await listBankingAccounts(db, user.$id);
   return { user, accounts };
@@ -75,7 +75,7 @@ export async function getAccountActivityPage({
   filters?: HistoryFilters;
 }) {
   const result = await previewActive()
-    ? previewActivity(accountId, filters, page, limit)
+    ? await previewActivity(accountId, filters, page, limit)
     : await listAccountActivity(getDatabase(), { ownerUserId, accountId, page, limit, filters });
   return {
     ...result,
@@ -88,8 +88,8 @@ export async function getAccountActivityPage({
   };
 }
 
-function previewActivity(accountId: string | undefined, filters: HistoryFilters | undefined, page: number, limit: number) {
-  const { accounts, activity } = sampleBanking();
+async function previewActivity(accountId: string | undefined, filters: HistoryFilters | undefined, page: number, limit: number) {
+  const { accounts, activity } = await getDemoBanking();
   const selected = accounts.find(account => account.id === accountId);
   const rows = activity.filter(row => {
     if (selected && row.accountId !== selected.id) return false;
