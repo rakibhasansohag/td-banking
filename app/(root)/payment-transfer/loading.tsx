@@ -14,7 +14,7 @@ export default function LoadingTransfer() {
                 <Skeleton className="h-3 w-48 max-w-full" />
               </div>
               <div className="w-full min-w-0">
-                <Skeleton className={field === 0 ? "h-14 w-full sm:max-w-sm" : "h-20 w-full"} />
+                <Skeleton className={field === 0 ? "h-14 w-full" : "h-20 w-full"} />
               </div>
             </div>
           ))}
@@ -28,7 +28,7 @@ export default function LoadingTransfer() {
               <Skeleton className="h-10 w-full" />
             </div>
           ))}
-          <div className="payment-transfer_btn-box"><Skeleton className="h-10 w-full" /></div>
+          <div className="payment-transfer_btn-box"><Skeleton className="h-11 w-full sm:w-48" /></div>
         </div>
       </div>
     </section>

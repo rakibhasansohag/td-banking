@@ -12,7 +12,8 @@ import AddDemoBank from "./AddDemoBank";
 
 const Sidebar = ({ user }: { user: { preview?: boolean; email: string; firstName: string; lastName: string; name: string } }) => {
   const pathname = usePathname();
-  const [isCollapsed, setIsCollapsed] = useState(false);
+  const [isCollapsed, setIsCollapsed] = useState<boolean | null>(null);
+  const collapsed = isCollapsed ?? false;
 
   useEffect(() => {
     const tablet = window.matchMedia("(max-width: 1023px)");
@@ -24,7 +25,7 @@ const Sidebar = ({ user }: { user: { preview?: boolean; email: string; firstName
   }, []);
 
   return (
-    <section className={cn("sidebar", isCollapsed && "sidebar-collapsed")}>
+    <section className={cn("sidebar", collapsed && "sidebar-collapsed")} data-auto={isCollapsed === null || undefined}>
       <div className="sidebar-heading">
         <Link href="/" className="sidebar-brand" aria-label="TD Banking home">
           <Image
@@ -40,7 +41,7 @@ const Sidebar = ({ user }: { user: { preview?: boolean; email: string; firstName
           type="button"
           className="sidebar-toggle"
           aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-          aria-expanded={!isCollapsed}
+          aria-expanded={!collapsed}
           title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
           onClick={() => setIsCollapsed((collapsed) => !collapsed)}
         >
@@ -48,13 +49,13 @@ const Sidebar = ({ user }: { user: { preview?: boolean; email: string; firstName
             aria-hidden="true"
             viewBox="0 0 24 24"
             fill="none"
-            className={cn("size-5 transition-transform duration-300 motion-reduce:transition-none", isCollapsed && "size-7 rotate-180")}
+            className={cn("size-5 transition-transform duration-300 motion-reduce:transition-none", collapsed && "rotate-180")}
           >
             <path d="m14 5-7 7 7 7M20 5v14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </button>
       </div>
-      <nav className="flex flex-1 flex-col gap-2">
+      <nav className="flex flex-1 flex-col gap-2" aria-label="Banking">
         {sidebarLinks?.map((item) => {
           const isActive =
             pathname === item.route || pathname.startsWith(`${item.route}/`);
@@ -85,10 +86,10 @@ const Sidebar = ({ user }: { user: { preview?: boolean; email: string; firstName
           );
         })}
 
-        {!user.preview && <AddDemoBank variant="sidebar" collapsed={isCollapsed} />}
+        {!user.preview && <AddDemoBank variant="sidebar" collapsed={collapsed} />}
       </nav>
 
-      <Footer user={user} collapsed={isCollapsed} />
+      <Footer user={user} collapsed={collapsed} />
     </section>
   );
 };

@@ -68,11 +68,11 @@ export default function AddDemoBank({ variant = "default", collapsed = false, la
           title={collapsed ? label : undefined}
           className={cn(
             variant === "sidebar" ? "sidebar-link h-auto w-full bg-transparent p-3 hover:bg-gray-50" : `bank-action-${variant}`,
-            variant === "sidebar" && (collapsed ? "justify-center gap-0 px-0" : "justify-start"),
+            variant === "sidebar" && "justify-start",
           )}
         >
           <Image src="/icons/connect-bank.svg" alt="" width={28} height={28} className={variant === "sidebar" ? "size-7 shrink-0" : "size-6"} />
-          <span className={cn(collapsed ? "sidebar-action-label" : "text-[16px] font-semibold", variant === "primary" ? "text-white" : "text-black-2")}>
+          <span className={cn(variant === "sidebar" ? "sidebar-action-label" : "text-[16px] font-semibold", variant === "primary" ? "text-white" : "text-black-2")}>
             {label}
           </span>
         </Button>
