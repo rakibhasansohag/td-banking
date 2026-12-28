@@ -4,7 +4,7 @@ import { createDemoAccount } from "../demo";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getDatabase } from "@/lib/database";
-import { createBankingAccount } from "@/lib/banking";
+import { BankingError, createBankingAccount } from "@/lib/banking";
 import { getLoggedInUser } from "@/lib/actions/auth.actions";
 
 const demoAccountOptions = z.object({
@@ -22,7 +22,16 @@ export async function addDemoBankAccount(accountIdempotencyKey: string, options?
   const parsed = demoAccountOptions.safeParse(options ?? {});
   if (!parsed.success) throw new Error("Choose valid demo account details and try again.");
 
-  if (user.preview) return createDemoAccount(accountIdempotencyKey, parsed.data);
+  if (user.preview) {
+    try {
+      return await createDemoAccount(accountIdempotencyKey, parsed.data);
+    } catch (error) {
+      if (error instanceof BankingError && error.code === "DEMO_FULL") {
+        return { error: "This demo is full. Reset the demo to add another account." };
+      }
+      throw error;
+    }
+  }
   const db = getDatabase();
   const account = await createBankingAccount(db, {
     ownerUserId: user.$id,

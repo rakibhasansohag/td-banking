@@ -37,7 +37,11 @@ export default function AddDemoBank({ variant = "default", collapsed = false, la
     setIsPending(true);
     setError("");
     try {
-      await addDemoBankAccount(key, options);
+      const result = await addDemoBankAccount(key, options);
+      if ("error" in result) {
+        setError(result.error);
+        return;
+      }
       requests.current.clear();
       setOpen(false);
       toast.success("Demo bank account added");

@@ -65,3 +65,16 @@ test("additional accounts and internal transfers post balanced entries", () => {
   const total = rows => rows.reduce((sum, a) => sum + Math.round(a.currentBalance * 100), 0);
   assert.equal(total(result.accounts), total(accounts));
 });
+
+test("full demos reject extra changes without discarding earlier accounts or transfers", () => {
+  const state = newDemo();
+  for (let i = 0; i < 10; i++) addAccount(state, randomUUID(), {});
+  assert.throws(() => addAccount(state, randomUUID(), {}), { code: "DEMO_FULL" });
+  assert.equal(state.accounts.length, 10);
+  for (let i = 0; i < 30; i++) sendTransfer(state, example(state));
+  assert.throws(() => sendTransfer(state, example(state)), { code: "DEMO_FULL" });
+  assert.equal(state.transfers.length, 30);
+  const secret = randomBytes(32).toString("hex");
+  for (const transfer of state.transfers) transfer.note = randomBytes(90).toString("base64");
+  assert.throws(() => sealDemo(state, secret), { code: "DEMO_FULL" });
+});

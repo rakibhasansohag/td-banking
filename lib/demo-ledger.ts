@@ -46,7 +46,7 @@ export function openDemo(value: string | undefined, secret: string, now = Date.n
     const cipher = createDecipheriv("aes-256-gcm", key(secret), data.subarray(0, 12), { authTagLength: 16 });
     cipher.setAuthTag(data.subarray(-16));
     const body = Buffer.concat([cipher.update(data.subarray(12, -16)), cipher.final()]);
-    const state: DemoState = JSON.parse(inflateRawSync(body, { maxOutputLength: 32768 }).toString());
+    const state: DemoState = JSON.parse(inflateRawSync(body, { maxOutputLength: 65536 }).toString());
     if (state.expiresAt > now) return state;
   } catch {
     // A malformed cookie or changed deployment secret should give a fresh demo.
