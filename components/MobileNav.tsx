@@ -39,7 +39,7 @@ export default function MobileNav({ user }: { user: AuthUserView }) {
               </SheetClose>
             );
           })}
-          {!user.preview && <AddDemoBank variant="sidebar" />}
+          <AddDemoBank variant="sidebar" />
         </nav>
         <Footer user={user} type="mobile" />
       </SheetContent>

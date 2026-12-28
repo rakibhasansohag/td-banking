@@ -86,7 +86,7 @@ const Sidebar = ({ user }: { user: { preview?: boolean; email: string; firstName
           );
         })}
 
-        {!user.preview && <AddDemoBank variant="sidebar" collapsed={collapsed} />}
+        <AddDemoBank variant="sidebar" collapsed={collapsed} />
       </nav>
 
       <Footer user={user} collapsed={collapsed} />
