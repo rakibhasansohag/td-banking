@@ -1,13 +1,13 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2 } from "lucide-react";
+import { Check, Loader2, UserRound, Wallet } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogClose } from "./ui/dialog";
 import { formatAmount } from "@/lib/utils";
 import type { TransferActionResult } from "@/lib/actions/transfer.actions";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import * as z from "zod";
 
 import { submitBankingTransfer } from "@/lib/actions/transfer.actions";
@@ -41,7 +41,13 @@ const formSchema = z.object({
 type FormValues = z.infer<typeof formSchema>;
 const transferKeyStorage = "td-banking-transfer-idempotency-key";
 
-const PaymentTransferForm = ({ accounts, preview }: { preview?: boolean; accounts: AccountPickerOption[] }) => {
+type TransferProps = {
+  accounts: (AccountPickerOption & { code: string })[];
+  recipients: TransferRecipient[];
+  preview?: boolean;
+};
+
+const PaymentTransferForm = ({ accounts, recipients, preview }: TransferProps) => {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const [status, setStatus] = useState<TransferActionResult | null>(null);
@@ -61,9 +67,15 @@ const PaymentTransferForm = ({ accounts, preview }: { preview?: boolean; account
       sharableId: "",
     },
   });
+  const [senderId, recipientCode, recipientEmail] = useWatch({
+    control: form.control, name: ["senderBank", "sharableId", "email"],
+  });
+  const sender = accounts.find(account => account.id === senderId);
+  const choices = recipients.filter(recipient => recipient.code !== sender?.code);
+  const destination = accounts.find(account => account.code === review?.sharableId);
 
   const submit = async (data: FormValues) => {
-    if (sending.current || preview || status?.ok) return;
+    if (sending.current || status?.ok) return;
     sending.current = true;
     setIsLoading(true);
     setStatus(null);
@@ -101,7 +113,7 @@ const PaymentTransferForm = ({ accounts, preview }: { preview?: boolean; account
   };
 
   const handleFormSubmit = form.handleSubmit(data => {
-    if (preview || isLoading) return;
+    if (isLoading) return;
     setStatus(null);
     setReview(data);
   });
@@ -114,7 +126,6 @@ const PaymentTransferForm = ({ accounts, preview }: { preview?: boolean; account
   return (
     <Form {...form}>
       <form onSubmit={handleFormSubmit} className="flex flex-col" aria-busy={isLoading}>
-        {preview && <p className="mb-4 text-sm text-gray-600">Preview only. Create an account to send simulated transfers.</p>}
         <FormField
           control={form.control}
           name="senderBank"
@@ -122,9 +133,9 @@ const PaymentTransferForm = ({ accounts, preview }: { preview?: boolean; account
             <FormItem className="border-t border-gray-200">
               <div className="payment-transfer_form-item pb-6 pt-5">
                 <div className="payment-transfer_form-content">
-                  <FormLabel className="text-14 font-medium text-gray-700">Select Source Bank</FormLabel>
+                  <FormLabel className="text-14 font-medium text-gray-700">From</FormLabel>
                   <FormDescription className="text-12 font-normal text-gray-600">
-                    Select the account you want to transfer funds from.
+                    {sender?.currentBalance !== undefined && `${formatAmount(sender.currentBalance)} available`}
                   </FormDescription>
                 </div>
                 <div className="flex min-w-0 w-full flex-col">
@@ -134,11 +145,104 @@ const PaymentTransferForm = ({ accounts, preview }: { preview?: boolean; account
                       showWallet
                       className="min-h-14"
                       value={field.value}
-                      onValueChange={field.onChange}
+                      onValueChange={(id) => {
+                        field.onChange(id);
+                        if (accounts.find(account => account.id === id)?.code === recipientCode) {
+                          form.setValue("email", "");
+                          form.setValue("sharableId", "");
+                        }
+                      }}
                       onBlur={field.onBlur}
                       ref={field.ref}
                     />
                   </FormControl>
+                  <FormMessage className="text-12 text-red-500" />
+                </div>
+              </div>
+            </FormItem>
+          )}
+        />
+
+        <div className="payment-transfer_form-item border-t border-gray-200 py-5">
+          <div className="payment-transfer_form-content">
+            <h2 id="recipient-heading" className="text-14 font-medium text-gray-700">To</h2>
+            <p className="text-12 text-gray-600">
+              {preview ? "Choose a demo recipient or another account of yours." : choices.length ? "Choose a saved recipient or enter new details below." : "Ask for the recipient’s email and share code from My Banks."}
+            </p>
+          </div>
+          <div className="min-w-0 w-full">
+            {!!choices.length && (
+              <div role="group" aria-labelledby="recipient-heading" className="grid max-h-64 gap-2 overflow-auto overscroll-contain p-1 xl:grid-cols-2">
+                {choices.map(recipient => {
+                  const own = accounts.find(account => account.code === recipient.code);
+                  const selected = recipientCode === recipient.code && recipientEmail === recipient.email;
+                  const Icon = own ? Wallet : UserRound;
+                  return (
+                    <Button key={recipient.code} type="button" variant="outline"
+                      aria-pressed={selected} onClick={() => selectRecipient(recipient)}
+                      className="h-auto min-h-14 min-w-0 justify-start gap-3 rounded-lg border-gray-300 bg-white px-3 py-2 text-left text-gray-900 hover:bg-gray-50 aria-pressed:border-blue-700 aria-pressed:bg-blue-50">
+                      <Icon aria-hidden className="size-5 shrink-0 text-blue-700" />
+                      <span className="min-w-0 flex-1">
+                        <span className="block whitespace-normal [overflow-wrap:anywhere]">{own?.name ?? recipient.email}</span>
+                        <span className="block text-xs text-gray-600">{own ? "Your account" : "Account"} · {recipient.mask}</span>
+                      </span>
+                      {selected && <Check aria-hidden className="size-4 shrink-0 text-blue-700" />}
+                    </Button>
+                  );
+                })}
+              </div>
+            )}
+            {preview && form.formState.errors.sharableId && (
+              <p role="alert" className="mt-2 text-sm text-red-700">Choose a recipient to continue.</p>
+            )}
+          </div>
+        </div>
+
+        {!preview && (
+          <>
+            <FormField
+              control={form.control}
+              name="email"
+              render={({ field }) => (
+                <FormItem className="border-t border-gray-200">
+                  <div className="payment-transfer_form-item py-5">
+                    <FormLabel className="text-14 w-full max-w-[280px] font-medium text-gray-700">Recipient&apos;s Email Address</FormLabel>
+                    <div className="flex min-w-0 w-full flex-col">
+                      <FormControl><RecipientSearch type="email" autoComplete="off" placeholder="name@example.com" maxLength={254} className="input-class" onSelectRecipient={selectRecipient} {...field} /></FormControl>
+                      <FormMessage className="text-12 text-red-500" />
+                    </div>
+                  </div>
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="sharableId"
+              render={({ field }) => (
+                <FormItem className="border-t border-gray-200">
+                  <div className="payment-transfer_form-item pb-5 pt-6">
+                    <FormLabel className="text-14 w-full max-w-[280px] font-medium text-gray-700">Recipient Share Code</FormLabel>
+                    <div className="flex min-w-0 w-full flex-col">
+                      <FormControl><RecipientSearch autoComplete="off" placeholder="Enter the recipient's share code" maxLength={100} className="input-class" onSelectRecipient={selectRecipient} {...field} /></FormControl>
+                      <FormMessage className="text-12 text-red-500" />
+                    </div>
+                  </div>
+                </FormItem>
+              )}
+            />
+          </>
+        )}
+
+        <FormField
+          control={form.control}
+          name="amount"
+          render={({ field }) => (
+            <FormItem className="border-t border-gray-200">
+              <div className="payment-transfer_form-item py-5">
+                <FormLabel className="text-14 w-full max-w-[280px] font-medium text-gray-700">Amount (USD)</FormLabel>
+                <div className="flex min-w-0 w-full flex-col">
+                  <FormControl><Input inputMode="decimal" autoComplete="off" placeholder="0.00" className="input-class" {...field} /></FormControl>
                   <FormMessage className="text-12 text-red-500" />
                 </div>
               </div>
@@ -153,14 +257,14 @@ const PaymentTransferForm = ({ accounts, preview }: { preview?: boolean; account
             <FormItem className="border-t border-gray-200">
               <div className="payment-transfer_form-item pb-6 pt-5">
                 <div className="payment-transfer_form-content">
-                  <FormLabel className="text-14 font-medium text-gray-700">Transfer Note (Optional)</FormLabel>
+                  <FormLabel className="text-14 font-medium text-gray-700">Note (optional)</FormLabel>
                   <FormDescription className="text-12 font-normal text-gray-600">
-                    Add a short note for the recipient, up to 120 characters.
+                    Up to 120 characters.
                   </FormDescription>
                 </div>
                 <div className="flex min-w-0 w-full flex-col">
                   <FormControl>
-                    <Textarea placeholder="Write a short note here" className="input-class" maxLength={120} {...field} />
+                    <Textarea placeholder="e.g. Dinner on Friday" className="input-class" maxLength={120} {...field} />
                   </FormControl>
                   <FormMessage className="text-12 text-red-500" />
                 </div>
@@ -169,61 +273,8 @@ const PaymentTransferForm = ({ accounts, preview }: { preview?: boolean; account
           )}
         />
 
-        <div className="payment-transfer_form-details">
-          <h2 className="text-18 font-semibold text-gray-900">Bank account details</h2>
-          <p className="text-16 font-normal text-gray-600">Type in either field to find a previous recipient. For a first transfer, ask for their email and the share code from My Banks.</p>
-        </div>
-
-        <FormField
-          control={form.control}
-          name="email"
-          render={({ field }) => (
-            <FormItem className="border-t border-gray-200">
-              <div className="payment-transfer_form-item py-5">
-                <FormLabel className="text-14 w-full max-w-[280px] font-medium text-gray-700">Recipient&apos;s Email Address</FormLabel>
-                <div className="flex min-w-0 w-full flex-col">
-                  <FormControl><RecipientSearch type="email" autoComplete="off" placeholder="name@example.com" maxLength={254} className="input-class" onSelectRecipient={selectRecipient} {...field} /></FormControl>
-                  <FormMessage className="text-12 text-red-500" />
-                </div>
-              </div>
-            </FormItem>
-          )}
-        />
-
-        <FormField
-          control={form.control}
-          name="sharableId"
-          render={({ field }) => (
-            <FormItem className="border-t border-gray-200">
-              <div className="payment-transfer_form-item pb-5 pt-6">
-                <FormLabel className="text-14 w-full max-w-[280px] font-medium text-gray-700">Recipient Share Code</FormLabel>
-                <div className="flex min-w-0 w-full flex-col">
-                  <FormControl><RecipientSearch autoComplete="off" placeholder="Enter the recipient's share code" maxLength={100} className="input-class" onSelectRecipient={selectRecipient} {...field} /></FormControl>
-                  <FormMessage className="text-12 text-red-500" />
-                </div>
-              </div>
-            </FormItem>
-          )}
-        />
-
-        <FormField
-          control={form.control}
-          name="amount"
-          render={({ field }) => (
-            <FormItem className="border-y border-gray-200">
-              <div className="payment-transfer_form-item py-5">
-                <FormLabel className="text-14 w-full max-w-[280px] font-medium text-gray-700">Amount (USD)</FormLabel>
-                <div className="flex min-w-0 w-full flex-col">
-                  <FormControl><Input inputMode="decimal" autoComplete="off" placeholder="ex: 5.00" className="input-class" {...field} /></FormControl>
-                  <FormMessage className="text-12 text-red-500" />
-                </div>
-              </div>
-            </FormItem>
-          )}
-        />
-
-        <div className="payment-transfer_btn-box">
-          <Button ref={reviewButton} type="submit" className="payment-transfer_btn" disabled={isLoading || preview}>
+        <div className="payment-transfer_btn-box !mt-0 border-t border-gray-200">
+          <Button ref={reviewButton} type="submit" className="payment-transfer_btn" disabled={isLoading}>
             Review transfer
           </Button>
         </div>
@@ -245,8 +296,8 @@ const PaymentTransferForm = ({ accounts, preview }: { preview?: boolean; account
               <dl className="divide-y divide-gray-100 border-y border-gray-200 text-sm">
                 {[
                   ["From", source ? `${source.name} · ${source.mask}` : "Selected account"],
-                  ["Recipient", review.email],
-                  ["Share code", "Ending in " + review.sharableId.slice(-6)],
+                  ["Recipient", destination ? `${destination.name} · ${destination.mask}` : review.email],
+                  ["Share code", preview ? "" : "Ending in " + review.sharableId.slice(-6)],
                   ["Note", review.name],
                   ["Transfer ID", status?.ok ? status.transferId : ""],
                 ].map(([label, value]) => value ? (
