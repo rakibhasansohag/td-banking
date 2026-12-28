@@ -1,6 +1,7 @@
 "use server";
 
 import { beginDemo, endDemo, getDemoUser, previewActive } from "../demo";
+import { getSessionCookie } from "better-auth/cookies";
 import { headers } from "next/headers";
 import { cache } from "react";
 import { z } from "zod";
@@ -69,7 +70,9 @@ export async function signIn(input: { email: string; password: string }) {
 
 const readSessionUser = cache(async (): Promise<AuthUserView | null> => {
   if (await previewActive()) return getDemoUser();
-  const session = await getAuth().api.getSession({ headers: await headers() });
+  const requestHeaders = await headers();
+  if (!getSessionCookie(requestHeaders)) return null;
+  const session = await getAuth().api.getSession({ headers: requestHeaders });
   return session?.user ? toUserView(session.user) : null;
 });
 
@@ -87,7 +90,8 @@ export async function logoutAccount(): Promise<boolean> {
 }
 
 export async function startPreview() {
-  if (await getLoggedInUser()) return;
+  if (await previewActive()) return;
+  if (getSessionCookie(await headers()) && await getLoggedInUser()) return;
   await beginDemo();
 }
 
