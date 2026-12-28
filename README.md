@@ -2,6 +2,18 @@
 
 TD Banking is a self-hosted simulated banking demo. It stores fictional accounts, balances, and transfers in PostgreSQL. It does not connect to a real bank or move real money.
 
+## Try it in one click
+
+Open [TD Banking](https://td-banking.rakibhasansohag.com/sign-in) and choose **Try the demo**. No email or password is required.
+
+- Compare checking and savings on the overview, then switch the selected account.
+- Open **My Banks** and select a card to see its history. Choose **All accounts** to see both ledgers.
+- The preview uses temporary, read-only sample data. To create accounts or send simulated transfers, register and use a second demo user as the recipient.
+
+## How it works
+
+Next.js renders the dashboard and handles form submissions. Better Auth manages registered sessions. PostgreSQL stores balances in cents and records both sides of a transfer in one transaction. Each request carries an idempotency key so a retry cannot post the same transfer twice.
+
 ## Requirements
 
 - Node.js 24 LTS
