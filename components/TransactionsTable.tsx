@@ -18,6 +18,7 @@ type TableTransaction = {
   paymentChannel: string;
   category: string;
   accountMask?: string;
+  transferId?: string | null;
 };
 
 const TransactionsTable = ({ transactions, showAccount = false }: { transactions: TableTransaction[]; showAccount?: boolean }) => (
@@ -44,6 +45,12 @@ const TransactionsTable = ({ transactions, showAccount = false }: { transactions
             <TableRow key={transaction.id} className="transactions-table-row">
               <TableCell className="transaction-name-cell">
                 <span className="transaction-name">{transaction.name}</span>
+                {transaction.transferId && (
+                  <a href={`/transaction-history/receipt?id=${transaction.transferId}`} download
+                    className="mt-1 inline-flex py-1 text-xs font-semibold text-blue-700 underline-offset-4 hover:underline">
+                    Download receipt (PDF)
+                  </a>
+                )}
                 {showAccount && transaction.accountMask && (
                   <span className="mt-1 block text-xs font-medium text-gray-600 lg:hidden">Ending in {transaction.accountMask}</span>
                 )}

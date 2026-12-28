@@ -18,7 +18,7 @@ const transferSchema = z.object({
 });
 
 export type TransferActionResult =
-  | { ok: true; message: string }
+  | { ok: true; transferId: string; message: string }
   | { ok: false; message: string };
 
 function parseAmountCents(value: string): number {
@@ -51,7 +51,7 @@ export async function submitBankingTransfer(input: unknown): Promise<TransferAct
     if (!user || user.preview) return { ok: false, message: "Sign in before sending a transfer." };
 
     const db = getDatabase();
-    await transferFunds(db, {
+    const { transferId } = await transferFunds(db, {
       ownerUserId: user.$id,
       sourceAccountId: parsed.data.sourceAccountId,
       recipientCode: parsed.data.recipientCode,
@@ -64,7 +64,7 @@ export async function submitBankingTransfer(input: unknown): Promise<TransferAct
     revalidatePath("/");
     revalidatePath("/payment-transfer");
     revalidatePath("/transaction-history");
-    return { ok: true, message: "Transfer sent successfully." };
+    return { ok: true, transferId, message: "Transfer sent successfully." };
   } catch (error) {
     return { ok: false, message: messageFor(error) };
   }
