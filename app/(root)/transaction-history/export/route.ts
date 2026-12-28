@@ -19,27 +19,21 @@ export async function GET(request: Request) {
     return new Response("Invalid date range", { status: 400 });
   }
 
-  const encoder = new TextEncoder();
-  let page = 1;
-  const stream = new ReadableStream({
-    start(controller) {
-      controller.enqueue(encoder.encode("\uFEFFDate (Asia/Dhaka),Time (Asia/Dhaka),Account,Last four,Transaction,Amount (USD),Status,Channel,Category\r\n"));
-    },
-    async pull(controller) {
-      const result = await getAccountActivityPage({ ownerUserId: user.$id, accountId, filters, page, limit: 100 });
-      if (result.page !== page) return controller.close();
-      const lines = result.transactions.map(row => {
-        const account = owned.get(row.accountId);
-        const time = new Date(row.date).toLocaleTimeString("en-GB", { timeZone: "Asia/Dhaka" });
-        const amount = (row.direction === "debit" ? -row.amount : row.amount).toFixed(2);
-        return [dhakaDate(row.date), time, cell(account?.name ?? ""), cell("Ending in " + account?.mask),
-          cell(row.name), amount, row.pending ? "Processing" : "Complete", cell(row.paymentChannel), cell(row.category)].join(",") + "\r\n";
-      });
-      controller.enqueue(encoder.encode(lines.join("")));
-      if (++page > result.totalPages) controller.close();
-    },
-  });
-  return new Response(stream, { headers: {
+  const chunks = ["\uFEFFDate (Asia/Dhaka),Time (Asia/Dhaka),Account,Last four,Transaction,Amount (USD),Status,Channel,Category\r\n"];
+  for (let page = 1; ; page++) {
+    const result = await getAccountActivityPage({ ownerUserId: user.$id, accountId, filters, page, limit: 100 });
+    if (result.page !== page) break;
+    const lines = result.transactions.map(row => {
+      const account = owned.get(row.accountId);
+      const time = new Date(row.date).toLocaleTimeString("en-GB", { timeZone: "Asia/Dhaka" });
+      const amount = (row.direction === "debit" ? -row.amount : row.amount).toFixed(2);
+      return [dhakaDate(row.date), time, cell(account?.name ?? ""), cell("Ending in " + account?.mask),
+        cell(row.name), amount, row.pending ? "Processing" : "Complete", cell(row.paymentChannel), cell(row.category)].join(",") + "\r\n";
+    });
+    chunks.push(lines.join(""));
+    if (page >= result.totalPages) break;
+  }
+  return new Response(chunks.join(""), { headers: {
     "Content-Type": "text/csv; charset=utf-8",
     "Content-Disposition": 'attachment; filename="td-banking-transactions.csv"',
     "Cache-Control": "private, no-store",
