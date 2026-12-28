@@ -26,7 +26,7 @@ const Sidebar = ({ user }: { user: { email: string; firstName: string; lastName:
   return (
     <section className={cn("sidebar", isCollapsed && "sidebar-collapsed")}>
       <div className="sidebar-heading">
-        <Link href="/" className="sidebar-brand" aria-label="Horizon home">
+        <Link href="/" className="sidebar-brand" aria-label="TD Banking home">
           <Image
             src="/icons/logo.svg"
             width={34}
@@ -34,7 +34,7 @@ const Sidebar = ({ user }: { user: { email: string; firstName: string; lastName:
             alt=""
             className="size-7 shrink-0"
           />
-          <h1 className="sidebar-logo">Horizon</h1>
+          <span className="sidebar-logo">TD Banking</span>
         </Link>
         <button
           type="button"
@@ -54,7 +54,7 @@ const Sidebar = ({ user }: { user: { email: string; firstName: string; lastName:
           </svg>
         </button>
       </div>
-      <nav className="flex flex-col gap-4">
+      <nav className="flex flex-1 flex-col gap-2">
         {sidebarLinks?.map((item) => {
           const isActive =
             pathname === item.route || pathname.startsWith(`${item.route}/`);
@@ -63,7 +63,7 @@ const Sidebar = ({ user }: { user: { email: string; firstName: string; lastName:
             <Link
               href={item.route}
               key={item.label}
-              className={cn("sidebar-link", { "bg-bank-gradient": isActive })}
+              className={cn("sidebar-link", { "bg-blue-700": isActive })}
               title={isCollapsed ? item.label : undefined}
               aria-label={item.label}
               aria-current={isActive ? "page" : undefined}
@@ -71,7 +71,7 @@ const Sidebar = ({ user }: { user: { email: string; firstName: string; lastName:
               <div className="relative size-7 shrink-0">
                 <Image
                   src={item.imgURL}
-                  alt={item.label}
+                  alt=""
                   fill
                   className={cn({
                     "brightness-[3] invert-0": isActive,

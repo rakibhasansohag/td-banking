@@ -73,20 +73,20 @@ const AuthForm = ({ type }: { type: string }) => {
             src="/icons/logo.svg"
             width={34}
             height={34}
-            alt="TD-Banking logo"
+            alt="TD Banking logo"
           />
-          <h1 className="text-26 font-ibm-plex-serif font-bold text-black-1">
-            TD-Banking
-          </h1>
+          <span className="text-26 font-ibm-plex-serif font-bold text-black-1">
+            TD Banking
+          </span>
         </Link>
 
         <div className="flex flex-col gap-1 md:gap-3">
           <h1 className="text-24 lg:text-36 font-semibold text-gray-900">
             {type === "sign-in" ? "Sign In" : "Sign Up"}
-            <p className="text-16 font-normal text-gray-600">
-              Please enter your details
-            </p>
           </h1>
+          <p className="text-16 font-normal text-gray-600">
+            {type === "sign-in" ? "Sign in to manage your demo accounts." : "Explore banking with simulated money. No real bank details needed."}
+          </p>
         </div>
       </header>
       <>
@@ -94,7 +94,7 @@ const AuthForm = ({ type }: { type: string }) => {
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
               {type === "sign-up" && (
                 <>
-                  <div className="flex gap-4">
+                  <div className="grid gap-4 sm:grid-cols-2">
                     <CustomInput
                       control={form.control}
                       name="firstName"

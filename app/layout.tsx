@@ -14,8 +14,8 @@ const fontVariables: CSSProperties & Record<"--font-inter" | "--font-ibm-plex-se
 };
 
 export const metadata: Metadata = {
-  title: "TD-Banking",
-  description: "TD-Banking is a simulated banking experience for exploring account and payment workflows.",
+  title: "TD Banking",
+  description: "TD Banking is a simulated banking experience for exploring account and payment workflows.",
   icons: {
     icon: "/icons/logo.svg",
   },

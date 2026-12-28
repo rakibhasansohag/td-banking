@@ -47,9 +47,9 @@ const Footer = ({ user, type = "desktop", collapsed = false }: FooterProps) => {
       <div
         className={`${type === "mobile" ? "footer_email-mobile" : "footer_email"}${collapsed ? " sidebar-footer-label" : ""}`}
       >
-        <h1 className="text-14 truncate font-normal text-gray-600">
+        <p className="text-14 truncate font-normal text-gray-600">
           {user?.firstName}
-        </h1>
+        </p>
         <p
           className="text-14 truncate rounded-sm font-semibold text-gray-700 focus-visible:outline-2 focus-visible:outline-blue-500"
           tabIndex={collapsed ? -1 : 0}
