@@ -7,6 +7,9 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { formatAmount, formatDateTime } from "@/lib/utils";
+import { ChevronRight, Download } from "lucide-react";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "./ui/sheet";
+import { Button } from "./ui/button";
 
 type TableTransaction = {
   id: string;
@@ -20,6 +23,56 @@ type TableTransaction = {
   accountMask?: string;
   transferId?: string | null;
 };
+
+function TransactionDetails({ entry, amount }: { entry: TableTransaction; amount: string }) {
+  const date = formatDateTime(new Date(entry.date));
+  const details = [
+    ["Status", entry.pending ? "Processing" : "Complete"],
+    ["Account", entry.accountMask && `Ending in ${entry.accountMask}`],
+    ["Date", date.dateOnly],
+    ["Dhaka time", date.timeOnly],
+    ["Channel", entry.paymentChannel],
+    ["Category", entry.category],
+    ["Transfer ID", entry.transferId],
+  ];
+
+  return (
+    <Sheet>
+      <SheetTrigger asChild>
+        <button type="button" aria-label={`View details for ${entry.name}, ${amount}`}
+          className="flex w-full items-center gap-1 rounded text-left hover:underline focus-visible:outline-2 focus-visible:outline-blue-700">
+          <span className="transaction-name">{entry.name}</span>
+          <ChevronRight className="size-4 shrink-0 text-gray-500" aria-hidden />
+        </button>
+      </SheetTrigger>
+      <SheetContent className="w-full overflow-y-auto border-gray-200 bg-white sm:max-w-md">
+        <SheetHeader className="pr-8 text-left">
+          <SheetTitle className="text-gray-950">Transaction details</SheetTitle>
+          <SheetDescription className="text-sm text-gray-600">Simulated account activity</SheetDescription>
+        </SheetHeader>
+        <div className="my-8">
+          <p className="text-base font-medium text-gray-700 [overflow-wrap:anywhere]">{entry.name}</p>
+          <p className={`mt-1 text-3xl font-semibold tabular-nums [overflow-wrap:anywhere] ${entry.type === "credit" ? "text-emerald-700" : "text-gray-950"}`}>{amount}</p>
+        </div>
+        <dl className="divide-y divide-gray-100 border-y border-gray-200 text-sm">
+          {details.map(([label, value]) => value && (
+            <div key={label} className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-2 py-4">
+              <dt className="text-gray-600">{label}</dt>
+              <dd className="text-right font-medium text-gray-900 [overflow-wrap:anywhere]">{value}</dd>
+            </div>
+          ))}
+        </dl>
+        {entry.transferId && (
+          <Button asChild className="mt-6 min-h-11 w-full gap-2 bg-blue-700 text-white hover:bg-blue-800">
+            <a href={`/transaction-history/receipt?id=${entry.transferId}`} download>
+              <Download className="size-4" aria-hidden /> Download receipt (PDF)
+            </a>
+          </Button>
+        )}
+      </SheetContent>
+    </Sheet>
+  );
+}
 
 const TransactionsTable = ({ transactions, showAccount = false }: { transactions: TableTransaction[]; showAccount?: boolean }) => (
   <div className="transactions-table-wrap">
@@ -44,7 +97,7 @@ const TransactionsTable = ({ transactions, showAccount = false }: { transactions
           return (
             <TableRow key={transaction.id} className="transactions-table-row">
               <TableCell className="transaction-name-cell">
-                <span className="transaction-name">{transaction.name}</span>
+                <TransactionDetails entry={transaction} amount={signedAmount} />
                 {transaction.transferId && (
                   <a href={`/transaction-history/receipt?id=${transaction.transferId}`} download
                     className="mt-1 inline-flex py-1 text-xs font-semibold text-blue-700 underline-offset-4 hover:underline">

@@ -75,7 +75,7 @@ export default function RecentTransactions({
               <p className="text-sm text-gray-600">Showing activity for account ending in <strong className="text-gray-900">{account.mask}</strong></p>
               {transactions.length ? (
                 <div className="w-full min-w-0 overflow-x-auto">
-                  <TransactionsTable transactions={transactions} />
+                  <TransactionsTable transactions={transactions.map(entry => ({ ...entry, accountMask: account.mask }))} />
                 </div>
               ) : (
                 <p className="rounded-xl border border-gray-200 bg-white p-5 text-14 text-gray-600">
