@@ -9,13 +9,14 @@ const subscribe = (update: () => void) => {
   return () => window.removeEventListener("themechange", update);
 };
 
+function select(value: string) {
+  document.documentElement.classList.toggle("dark", value === "Dark");
+  document.cookie = `td-theme=${value}; Max-Age=31536000; Path=/; SameSite=Lax`;
+  window.dispatchEvent(new Event("themechange"));
+}
+
 export default function ThemePicker() {
   const dark = useSyncExternalStore(subscribe, () => document.documentElement.classList.contains("dark"), () => false);
-  function select(value: string) {
-    document.documentElement.classList.toggle("dark", value === "Dark");
-    document.cookie = `td-theme=${value}; Max-Age=31536000; Path=/; SameSite=Lax`;
-    window.dispatchEvent(new Event("themechange"));
-  }
 
   return (
     <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-gray-200 bg-white p-5 sm:p-6">
