@@ -8,3 +8,11 @@ Start with the [setup guide](README.md#local-setup). Use fictional names and amo
 4. Describe what changed and how you verified it in the pull request. Include before and after screenshots for visible changes.
 
 For issues involving private data, contact the maintainer privately. Avoid posting sensitive details in public issues.
+
+## Project conventions
+
+- Derive balances and charts from signed cents. Show the time period and account scope. Keep demo changes separate from the registered PostgreSQL ledger.
+- Keep the existing brand, blue accent, responsive sidebar and shadcn/ui controls. Label accounts with their last four digits.
+- Match loading skeletons to each route. Give empty states a next step and preserve keyboard focus and reduced motion.
+- Validate ownership and transfers on the server. Only suggest previous recipients to registered users.
+- When `graphify-out/` exists, read its graph report and wiki index before architecture work. Use Graphify queries to trace dependencies and run `python -m graphify update .` after code changes. Skip Graphify when the directory is absent.

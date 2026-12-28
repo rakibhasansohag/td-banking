@@ -1,18 +1,32 @@
 # TD Banking
 
-TD Banking is a self-hosted simulated banking demo. It stores fictional accounts, balances, and transfers in PostgreSQL. It does not connect to a real bank or move real money.
+TD Banking is a Next.js portfolio project for exploring everyday banking with fictional money. Review spending, send a simulated transfer and trace both sides of the payment through the ledger.
 
 ## Try it in one click
 
 Open [TD Banking](https://td-banking.rakibhasansohag.com/sign-in) and choose **Try the demo**. No email or password is required.
 
-- Compare checking and savings on the overview, then switch the selected account.
-- Open **My Banks** and select a card to see its history. Choose **All accounts** to see both ledgers.
-- The preview uses temporary, read-only sample data. To create accounts or send simulated transfers, register and use a second demo user as the recipient.
+1. Open **Transfer Funds** and choose Mia or your own travel savings account.
+2. Enter an amount, review the details, confirm and download the PDF receipt.
+3. Open **Transaction History**, select the transfer or export the filtered results as CSV.
+4. Try a new savings account, explore monthly spending or switch to dark mode in **Settings**.
 
-[Watch the 26-second walkthrough](https://res.cloudinary.com/rakibhasan/video/upload/v1798437849/portfolio/projects/td-banking/media/td-banking.mp4) · [Captions](public/media/td-banking.srt)
+**Reset demo** restores the sample accounts and profile. Changes expire after 30 minutes. The theme stays on your browser.
+
+<img src="public/screens/overview.png" alt="Overview with checking and savings balances, daily cash flow and spending by category" width="74%"> <img src="public/screens/review.png" alt="Mobile transfer review in dark mode" width="24%">
 
 ## How it works
+
+```mermaid
+flowchart LR
+    A[Browser] --> B[Next.js on Vercel]
+    B -->|Demo| C[Encrypted browser cookie]
+    B -->|Registered session| D[Better Auth and server actions]
+    D --> E[PostgreSQL gateway]
+    E --> F[(PostgreSQL on Dokploy)]
+```
+
+The demo reconstructs a sample ledger on the server. It stores changes in a short-lived, encrypted HTTP-only cookie. Each browser profile has its own sandbox. Tabs in the same profile share the demo, so simultaneous updates can overwrite one another. A session supports up to 10 added accounts and 30 transfers, subject to the cookie size limit. Use fictional details only.
 
 Next.js renders the dashboard and handles form submissions. Better Auth manages registered sessions. PostgreSQL stores balances in cents and records both sides of a transfer in one transaction. Each request carries an idempotency key so a retry cannot post the same transfer twice.
 
@@ -107,4 +121,10 @@ npm run lint
 npm run typecheck
 npm test
 npm run build
+npx playwright install chromium
+npm run test:e2e
 ```
+
+The browser suite starts a production build on port 3205 with a temporary demo secret and no database connection. Set `E2E_URL` to check an existing deployment instead. The PostgreSQL integration test skips without `TEST_DATABASE_URL`. The [checks workflow](.github/workflows/checks.yml) supplies a disposable PostgreSQL service.
+
+[Contribution guide](CONTRIBUTING.md) · [MIT license](LICENSE)

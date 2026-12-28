@@ -15,6 +15,13 @@ const fontVariables: CSSProperties & Record<"--font-inter" | "--font-ibm-plex-se
 };
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://td-banking.rakibhasansohag.com"),
+  openGraph: {
+    title: "TD Banking | Interactive demo",
+    description: "Explore spending, send simulated money and download a receipt without signing up.",
+    images: [{ url: "/screens/overview.png", width: 1440, height: 1050, alt: "TD Banking account overview and spending charts" }],
+  },
+  twitter: { card: "summary_large_image", images: ["/screens/overview.png"] },
   title: "TD Banking",
   description: "TD Banking is a simulated banking experience for exploring account and payment workflows.",
   icons: {
