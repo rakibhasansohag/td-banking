@@ -6,7 +6,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { formatAmount, formatDateTime, removeSpecialCharacters } from "@/lib/utils";
+import { formatAmount, formatDateTime } from "@/lib/utils";
 
 type TableTransaction = {
   id: string;
@@ -43,7 +43,7 @@ const TransactionsTable = ({ transactions, showAccount = false }: { transactions
           return (
             <TableRow key={transaction.id} className="transactions-table-row">
               <TableCell className="transaction-name-cell">
-                <span className="transaction-name">{removeSpecialCharacters(transaction.name)}</span>
+                <span className="transaction-name">{transaction.name}</span>
                 {showAccount && transaction.accountMask && (
                   <span className="mt-1 block text-xs font-medium text-gray-600 lg:hidden">Ending in {transaction.accountMask}</span>
                 )}

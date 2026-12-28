@@ -29,7 +29,7 @@ export default async function Home({ searchParams }: PageProps) {
 
   return (
     <section className="home min-w-0">
-      <div className="home-content mx-auto min-w-0 max-w-7xl">
+      <div className="home-content min-w-0">
         <header className="home-header">
           <div className="dashboard-heading">
             <HeaderBox

@@ -185,11 +185,11 @@
 @layer components {
   /* Home */
   .home {
-    @apply no-scrollbar flex min-w-0 w-full flex-row max-xl:max-h-screen max-xl:overflow-y-auto;
+    @apply flex min-h-0 min-w-0 w-full flex-1 bg-gray-25;
   }
 
   .home-content {
-    @apply no-scrollbar flex min-w-0 w-full flex-1 flex-col gap-8 px-5 py-6 sm:px-8 lg:py-9 xl:max-h-screen xl:overflow-y-auto;
+    @apply flex min-w-0 w-full flex-1 flex-col gap-8 overflow-y-auto p-5 sm:p-8 xl:py-12;
   }
 
   .home-header {
@@ -385,7 +385,7 @@
   .bank-card[data-type="savings"] { background-color: #145956; }
 
   .transactions {
-    @apply flex min-w-0 max-h-screen w-full flex-1 flex-col gap-8 overflow-y-scroll bg-gray-25 p-5 sm:p-8 xl:py-12;
+    @apply flex min-w-0 min-h-0 w-full flex-1 flex-col gap-8 overflow-y-auto bg-gray-25 p-5 sm:p-8 xl:py-12;
   }
 
   .transactions-header {
@@ -534,7 +534,7 @@
   }
 
   .transactions-table-header th {
-    @apply h-10 px-4 text-[11px] font-medium uppercase tracking-wide text-gray-500;
+    @apply h-10 px-4 text-xs font-medium text-gray-500;
   }
 
   .transactions-table-row {
@@ -542,19 +542,19 @@
   }
 
   .transactions-table-row td {
-    @apply px-4 py-4 text-xs;
+    @apply px-3 py-4 text-sm sm:px-4;
   }
 
   .transaction-name-cell {
-    @apply max-w-[240px];
+    @apply max-w-[min(240px,45vw)];
   }
 
   .transaction-name {
-    @apply block truncate font-medium text-gray-900;
+    @apply block [overflow-wrap:anywhere] font-medium text-gray-900;
   }
 
   .transaction-mobile-detail {
-    @apply mt-1 block truncate text-[11px] text-gray-500;
+    @apply mt-1 block text-xs text-gray-500;
   }
 
   .transaction-amount {
@@ -596,7 +596,7 @@
 
   /* Account actions */
   .bank-action-primary {
-    @apply text-16 rounded-lg border border-bankGradient bg-bank-gradient font-semibold text-white shadow-form;
+    @apply min-h-11 rounded-lg bg-blue-700 font-semibold text-white hover:bg-blue-800;
   }
 
   .bank-action-ghost {
@@ -630,7 +630,7 @@
   }
 
   .form-btn {
-    @apply text-16 rounded-lg border border-bankGradient bg-bank-gradient font-semibold text-white shadow-form;
+    @apply min-h-11 rounded-lg bg-blue-700 font-semibold text-white hover:bg-blue-800;
   }
 
   .form-link {
@@ -655,18 +655,11 @@
   }
 
   .payment-transfer_btn-box {
-    @apply mt-5 flex w-full gap-3 border-gray-200 py-5;
+    @apply mt-5 flex w-full justify-end gap-3 border-gray-200 py-5;
   }
 
   .payment-transfer_btn {
-    @apply text-14 w-full bg-bank-gradient font-semibold text-white shadow-form;
-    font-size: 14px !important;
-    line-height: 20px !important;
-    width: 100% !important;
-    background-image: linear-gradient(90deg, #0179fe 0%, #4893ff 100%) !important;
-    font-weight: 600 !important;
-    color: white !important;
-    box-shadow: var(--shadow-form) !important;
+    @apply min-h-11 w-full rounded-lg bg-blue-700 text-sm font-semibold text-white hover:bg-blue-800 sm:w-auto sm:min-w-48;
   }
 
   /* Root Layout */
@@ -706,12 +699,12 @@
 
   /* Sidebar */
   .sidebar {
-    @apply sticky left-0 top-0 flex h-screen w-[264px] min-w-[80px] shrink-0 flex-col justify-between overflow-x-hidden overflow-y-auto overscroll-contain border-r border-gray-200 bg-white p-4 pt-6 text-white xl:p-6 max-md:hidden;
+    @apply sticky left-0 top-0 flex h-dvh w-[264px] min-w-[80px] shrink-0 flex-col justify-between overflow-x-hidden overflow-y-auto overscroll-contain border-r border-gray-200 bg-white p-4 pt-6 text-white xl:px-5 max-md:hidden;
     transition: width 300ms ease-in-out;
   }
 
   .sidebar-logo {
-    @apply font-ibm-plex-serif text-[26px] font-bold text-black-1;
+    @apply font-ibm-plex-serif text-[22px] font-bold text-black-1;
     overflow: hidden;
     white-space: nowrap;
     transition: opacity 200ms ease-in-out, max-width 300ms ease-in-out;
@@ -719,7 +712,7 @@
   }
 
   .sidebar-heading {
-    @apply mb-10 flex h-10 items-center justify-between gap-2;
+    @apply mb-8 flex h-10 items-center justify-between gap-2;
   }
 
   .sidebar-brand {
@@ -735,7 +728,7 @@
   }
 
   .sidebar-label {
-    @apply text-16 font-semibold text-black-2;
+    @apply text-14 font-semibold text-black-2;
     overflow: hidden;
     white-space: nowrap;
     opacity: 1;

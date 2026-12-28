@@ -3,7 +3,7 @@ import { Skeleton, TransactionRowsSkeleton } from "@/components/ui/skeleton";
 export default function LoadingOverview() {
   return (
     <section className="home" aria-busy="true" aria-label="Loading overview">
-      <div className="home-content mx-auto max-w-7xl">
+      <div className="home-content">
         <header className="home-header">
           <div className="dashboard-heading">
             <div className="space-y-2">

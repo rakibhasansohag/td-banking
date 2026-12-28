@@ -116,12 +116,12 @@ const PaymentTransferForm = ({ accounts }: { accounts: AccountPickerOption[] }) 
                     Select the account you want to transfer funds from.
                   </FormDescription>
                 </div>
-                <div className="flex w-full flex-col">
+                <div className="flex min-w-0 w-full flex-col">
                   <FormControl>
                     <AccountPicker
                       accounts={accounts}
                       showWallet
-                      className="min-h-14 sm:max-w-sm"
+                      className="min-h-14"
                       value={field.value}
                       onValueChange={field.onChange}
                       onBlur={field.onBlur}
@@ -147,7 +147,7 @@ const PaymentTransferForm = ({ accounts }: { accounts: AccountPickerOption[] }) 
                     Add a short note for the recipient, up to 120 characters.
                   </FormDescription>
                 </div>
-                <div className="flex w-full flex-col">
+                <div className="flex min-w-0 w-full flex-col">
                   <FormControl>
                     <Textarea placeholder="Write a short note here" className="input-class" maxLength={120} {...field} />
                   </FormControl>
@@ -170,7 +170,7 @@ const PaymentTransferForm = ({ accounts }: { accounts: AccountPickerOption[] }) 
             <FormItem className="border-t border-gray-200">
               <div className="payment-transfer_form-item py-5">
                 <FormLabel className="text-14 w-full max-w-[280px] font-medium text-gray-700">Recipient&apos;s Email Address</FormLabel>
-                <div className="flex w-full flex-col">
+                <div className="flex min-w-0 w-full flex-col">
                   <FormControl><RecipientSearch type="email" autoComplete="off" placeholder="name@example.com" maxLength={254} className="input-class" onSelectRecipient={selectRecipient} {...field} /></FormControl>
                   <FormMessage className="text-12 text-red-500" />
                 </div>
@@ -186,7 +186,7 @@ const PaymentTransferForm = ({ accounts }: { accounts: AccountPickerOption[] }) 
             <FormItem className="border-t border-gray-200">
               <div className="payment-transfer_form-item pb-5 pt-6">
                 <FormLabel className="text-14 w-full max-w-[280px] font-medium text-gray-700">Recipient Share Code</FormLabel>
-                <div className="flex w-full flex-col">
+                <div className="flex min-w-0 w-full flex-col">
                   <FormControl><RecipientSearch autoComplete="off" placeholder="Enter the recipient's share code" maxLength={100} className="input-class" onSelectRecipient={selectRecipient} {...field} /></FormControl>
                   <FormMessage className="text-12 text-red-500" />
                 </div>
@@ -202,7 +202,7 @@ const PaymentTransferForm = ({ accounts }: { accounts: AccountPickerOption[] }) 
             <FormItem className="border-y border-gray-200">
               <div className="payment-transfer_form-item py-5">
                 <FormLabel className="text-14 w-full max-w-[280px] font-medium text-gray-700">Amount (USD)</FormLabel>
-                <div className="flex w-full flex-col">
+                <div className="flex min-w-0 w-full flex-col">
                   <FormControl><Input inputMode="decimal" autoComplete="off" placeholder="ex: 5.00" className="input-class" {...field} /></FormControl>
                   <FormMessage className="text-12 text-red-500" />
                 </div>

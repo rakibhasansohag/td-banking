@@ -21,7 +21,7 @@ export default async function Transfer() {
           title="Payment Transfer"
           subtext="Send funds between simulated TD Banking accounts."
         />
-        <section className="size-full pt-5">
+        <section className="w-full pt-5">
           {accounts.length > 0 ? (
             <PaymentTransferForm accounts={accounts.map(({ id, name, mask, currentBalance }) => ({ id, name, mask, currentBalance }))} />
           ) : (
