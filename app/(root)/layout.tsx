@@ -26,7 +26,7 @@ export default async function RootLayout({
             <MobileNav user={loggedIn} />
           </div>
         </div>
-        {loggedIn.preview && <DemoBar expiresAt={(await getDemoBanking()).expiresAt} />}
+        {loggedIn.preview && <DemoBar remainingMs={(await getDemoBanking()).expiresAt - Date.now()} />}
         {children}
       </div>
     </main>

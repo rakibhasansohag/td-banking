@@ -7,21 +7,22 @@ import { resetDemo } from "@/lib/actions/auth.actions";
 import { Button } from "./ui/button";
 import { Dialog, DialogClose, DialogContent, DialogTitle, DialogDescription, DialogTrigger } from "./ui/dialog";
 
-export default function DemoBar({ expiresAt }: { expiresAt: number }) {
+export default function DemoBar({ remainingMs }: { remainingMs: number }) {
   const [busy, setBusy] = useState(false);
   const [minutes, setMinutes] = useState<number>();
 
   useEffect(() => {
+    const expiresAt = Date.now() + remainingMs;
     const update = () => setMinutes(Math.max(0, Math.ceil((expiresAt - Date.now()) / 60000)));
     const clock = window.setInterval(update, 10000);
     const first = window.setTimeout(update, 0);
-    const expiry = window.setTimeout(() => window.location.reload(), Math.max(1000, expiresAt - Date.now()));
+    const expiry = window.setTimeout(() => window.location.reload(), Math.max(1000, remainingMs));
     return () => {
       window.clearInterval(clock);
       window.clearTimeout(first);
       window.clearTimeout(expiry);
     };
-  }, [expiresAt]);
+  }, [remainingMs]);
 
   async function restart() {
     setBusy(true);

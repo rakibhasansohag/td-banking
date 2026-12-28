@@ -36,4 +36,4 @@ html.dark {
 .dark :is(.sidebar-link:not([aria-current]), .footer_image, .root-layout button) img { filter: brightness(1.85); }
 .dark :is(input, textarea)::placeholder { color: #97a9c0; }
 .dark [aria-label="Sample account"] { background-color: #101b2c; }
-.dark .sidebar-link[aria-current] .sidebar-label { color: white; }
+.sidebar-link[aria-current] .sidebar-label { color: white; }

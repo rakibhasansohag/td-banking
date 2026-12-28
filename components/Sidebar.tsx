@@ -79,7 +79,7 @@ const Sidebar = ({ user }: { user: { preview?: boolean; email: string; firstName
                   })}
                 />
               </div>
-              <p className={cn("sidebar-label", { "!text-white": isActive })}>
+              <p className="sidebar-label">
                 {item.label}
               </p>
             </Link>
