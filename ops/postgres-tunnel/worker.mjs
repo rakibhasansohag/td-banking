@@ -11,7 +11,7 @@ function plain(status, message) {
   });
 }
 
-export default {
+const gateway = {
   async fetch(request, env) {
     const url = new URL(request.url);
 
@@ -70,3 +70,5 @@ export default {
     }
   },
 };
+
+export default gateway;
