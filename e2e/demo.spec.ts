@@ -1,0 +1,45 @@
+import { expect, test } from "@playwright/test";
+import { readFile } from "node:fs/promises";
+
+test("review and send a transfer, download the receipt, filter and reset", async ({ page }) => {
+  await page.goto("/sign-in");
+  await page.getByRole("button", { name: "Try the demo" }).click();
+  await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible();
+  await page.goto("/payment-transfer");
+  await page.getByRole("button", { name: /mia@example.com/i }).click();
+  await page.locator("textarea").fill("Lunch at Riverside");
+  await page.locator('input[name=amount]').fill("17.45");
+  const review = page.getByRole("button", { name: "Review transfer" });
+  await review.click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText("$17.45");
+  await dialog.getByText("Edit details").click();
+  await review.click();
+  await dialog.getByText("Confirm transfer").click();
+  await expect(dialog).toContainText("Transfer complete");
+  const receipt = dialog.getByRole("link", { name: /Download receipt/ });
+  const url = await receipt.getAttribute("href");
+  const download = page.waitForEvent("download");
+  await receipt.click();
+  const pdf = await readFile(await (await download).path());
+  expect(pdf.subarray(0, 5).toString()).toBe("%PDF-");
+  await dialog.getByText("Done").click();
+
+  await page.goto("/transaction-history");
+  await page.getByLabel("Search transactions").fill("Riverside");
+  await page.getByLabel("Search transactions").press("Enter");
+  await expect(page.getByText(/1 transaction ·/)).toBeVisible();
+  await page.getByRole("button", { name: /View details for Lunch at Riverside/ }).click();
+  await expect(dialog.getByRole("link", { name: /Download receipt/ })).toHaveAttribute("href", url!);
+  expect(await dialog.evaluate(e => e.scrollWidth <= e.clientWidth)).toBeTruthy();
+  await page.keyboard.press("Escape");
+  const exportFile = page.waitForEvent("download");
+  await page.getByRole("link", { name: /Export CSV/ }).click();
+  const csv = await readFile(await (await exportFile).path(), "utf8");
+  expect(csv).toContain("Lunch at Riverside");
+  expect(csv).not.toContain("Corner market");
+  await page.getByRole("button", { name: "Reset demo" }).click();
+  await dialog.getByText("Start over").click();
+  await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible();
+  expect((await page.request.get(url!)).status()).toBe(404);
+});
