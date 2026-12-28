@@ -4,7 +4,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import type { FormEventHandler } from "react";
+import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogClose } from "./ui/dialog";
+import { formatAmount } from "@/lib/utils";
+import type { TransferActionResult } from "@/lib/actions/transfer.actions";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
 
@@ -42,7 +44,11 @@ const transferKeyStorage = "td-banking-transfer-idempotency-key";
 const PaymentTransferForm = ({ accounts, preview }: { preview?: boolean; accounts: AccountPickerOption[] }) => {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
-  const [status, setStatus] = useState<{ ok: boolean; message: string } | null>(null);
+  const [status, setStatus] = useState<TransferActionResult | null>(null);
+  const [review, setReview] = useState<FormValues | null>(null);
+  const sending = useRef(false);
+  const reviewButton = useRef<HTMLButtonElement>(null);
+  const source = accounts.find(account => account.id === review?.senderBank);
   const requestKey = useRef<string | null>(null);
 
   const form = useForm<FormValues>({
@@ -57,18 +63,19 @@ const PaymentTransferForm = ({ accounts, preview }: { preview?: boolean; account
   });
 
   const submit = async (data: FormValues) => {
-    if (isLoading || preview) return;
+    if (sending.current || preview || status?.ok) return;
+    sending.current = true;
     setIsLoading(true);
     setStatus(null);
-    if (!requestKey.current) {
-      const savedKey = sessionStorage.getItem(transferKeyStorage);
-      requestKey.current = savedKey && z.string().uuid().safeParse(savedKey).success
-        ? savedKey
-        : crypto.randomUUID();
-      sessionStorage.setItem(transferKeyStorage, requestKey.current);
-    }
-
     try {
+      if (!requestKey.current) {
+        const savedKey = sessionStorage.getItem(transferKeyStorage);
+        requestKey.current = savedKey && z.string().uuid().safeParse(savedKey).success
+          ? savedKey
+          : crypto.randomUUID();
+        sessionStorage.setItem(transferKeyStorage, requestKey.current);
+      }
+
       const result = await submitBankingTransfer({
         sourceAccountId: data.senderBank,
         recipientCode: data.sharableId,
@@ -88,13 +95,16 @@ const PaymentTransferForm = ({ accounts, preview }: { preview?: boolean; account
     } catch {
       setStatus({ ok: false, message: "Transfer could not be completed. Please try again." });
     } finally {
+      sending.current = false;
       setIsLoading(false);
     }
   };
 
-  const handleFormSubmit: FormEventHandler<HTMLFormElement> = (event) => {
-    void form.handleSubmit(submit)(event);
-  };
+  const handleFormSubmit = form.handleSubmit(data => {
+    if (preview || sending.current) return;
+    setStatus(null);
+    setReview(data);
+  });
 
   function selectRecipient({ email, code }: TransferRecipient) {
     form.setValue("email", email, { shouldValidate: true, shouldDirty: true });
@@ -213,16 +223,61 @@ const PaymentTransferForm = ({ accounts, preview }: { preview?: boolean; account
         />
 
         <div className="payment-transfer_btn-box">
-          <Button type="submit" className="payment-transfer_btn" disabled={isLoading || preview}>
-            {isLoading ? <><Loader2 size={20} className="animate-spin" /> &nbsp; Sending...</> : "Transfer Funds"}
+          <Button ref={reviewButton} type="submit" className="payment-transfer_btn" disabled={isLoading || preview}>
+            Review transfer
           </Button>
         </div>
-        {status && (
-          <p role="status" aria-live="polite" className={`mt-4 text-14 ${status.ok ? "text-green-700" : "text-red-600"}`}>
-            {status.message}
-          </p>
-        )}
       </form>
+      <Dialog open={!!review} onOpenChange={open => { if (!open && !sending.current) setReview(null); }}>
+        <DialogContent className="max-w-md" onCloseAutoFocus={event => {
+          event.preventDefault();
+          reviewButton.current?.focus();
+        }}>
+          <DialogTitle className="text-xl font-semibold text-gray-950">
+            {status?.ok ? "Transfer complete" : "Review transfer"}
+          </DialogTitle>
+          <DialogDescription className="mt-1 text-sm text-gray-600">
+            {status?.ok ? "You can download this receipt again from Transaction History." : "Check these details before sending simulated funds."}
+          </DialogDescription>
+          {review && (
+            <>
+              <p className="my-5 text-3xl font-semibold tabular-nums text-gray-950">{formatAmount(Number(review.amount))}</p>
+              <dl className="divide-y divide-gray-100 border-y border-gray-200 text-sm">
+                {[
+                  ["From", source ? `${source.name} · ${source.mask}` : "Selected account"],
+                  ["Recipient", review.email],
+                  ["Share code", "Ending in " + review.sharableId.slice(-6)],
+                  ["Note", review.name],
+                  ["Transfer ID", status?.ok ? status.transferId : ""],
+                ].map(([label, value]) => value ? (
+                  <div key={label} className="grid grid-cols-[5rem_minmax(0,1fr)] gap-2 py-3">
+                    <dt className="text-gray-600">{label}</dt>
+                    <dd className="text-right font-medium text-gray-950 [overflow-wrap:anywhere]">{value}</dd>
+                  </div>
+                ) : null)}
+              </dl>
+              {status && !status.ok && <p role="alert" className="mt-4 text-sm text-red-700">{status.message}</p>}
+              <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                <DialogClose asChild>
+                  <Button type="button" variant="outline" className="h-11 border-gray-300" disabled={isLoading}>
+                    {status?.ok ? "Done" : "Edit details"}
+                  </Button>
+                </DialogClose>
+                {status?.ok ? (
+                  <Button asChild className="h-11 bg-blue-700 text-white hover:bg-blue-800">
+                    <a href={`/transaction-history/receipt?id=${status.transferId}`} download>Download receipt (PDF)</a>
+                  </Button>
+                ) : (
+                  <Button type="button" className="h-11 gap-2 bg-blue-700 text-white hover:bg-blue-800"
+                    disabled={isLoading} onClick={() => submit(review)}>
+                    {isLoading ? <><Loader2 size={18} className="animate-spin" /> Sending…</> : "Confirm transfer"}
+                  </Button>
+                )}
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
     </Form>
   );
 };
