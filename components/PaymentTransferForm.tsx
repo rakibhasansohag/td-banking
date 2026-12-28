@@ -39,7 +39,7 @@ const formSchema = z.object({
 type FormValues = z.infer<typeof formSchema>;
 const transferKeyStorage = "td-banking-transfer-idempotency-key";
 
-const PaymentTransferForm = ({ accounts }: { accounts: AccountPickerOption[] }) => {
+const PaymentTransferForm = ({ accounts, preview }: { preview?: boolean; accounts: AccountPickerOption[] }) => {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const [status, setStatus] = useState<{ ok: boolean; message: string } | null>(null);
@@ -57,7 +57,7 @@ const PaymentTransferForm = ({ accounts }: { accounts: AccountPickerOption[] }) 
   });
 
   const submit = async (data: FormValues) => {
-    if (isLoading) return;
+    if (isLoading || preview) return;
     setIsLoading(true);
     setStatus(null);
     if (!requestKey.current) {
@@ -104,6 +104,7 @@ const PaymentTransferForm = ({ accounts }: { accounts: AccountPickerOption[] }) 
   return (
     <Form {...form}>
       <form onSubmit={handleFormSubmit} className="flex flex-col" aria-busy={isLoading}>
+        {preview && <p className="mb-4 text-sm text-gray-600">Preview only. Create an account to send simulated transfers.</p>}
         <FormField
           control={form.control}
           name="senderBank"
@@ -212,7 +213,7 @@ const PaymentTransferForm = ({ accounts }: { accounts: AccountPickerOption[] }) 
         />
 
         <div className="payment-transfer_btn-box">
-          <Button type="submit" className="payment-transfer_btn" disabled={isLoading}>
+          <Button type="submit" className="payment-transfer_btn" disabled={isLoading || preview}>
             {isLoading ? <><Loader2 size={20} className="animate-spin" /> &nbsp; Sending...</> : "Transfer Funds"}
           </Button>
         </div>

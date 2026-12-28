@@ -5,14 +5,14 @@ import { getBankingPageData } from "@/lib/banking-data";
 import { formatAmount } from "@/lib/utils";
 
 export default async function MyBanks() {
-  const { accounts } = await getBankingPageData();
+  const { user, accounts } = await getBankingPageData();
   const totalBalance = accounts.reduce((total, account) => total + Math.round(account.currentBalance * 100), 0) / 100;
 
   return (
     <section className="my-banks">
       <HeaderBox
         title="My Bank Accounts"
-        subtext="To receive a demo transfer, give the sender your email and the share code for the account below."
+        subtext={user?.preview ? "Select a sample account to explore its history." : "To receive a demo transfer, give the sender your email and the share code for the account below."}
       />
 
       <div className="space-y-5">
@@ -24,12 +24,12 @@ export default async function MyBanks() {
               {accounts.length > 0 && <> · {formatAmount(totalBalance)} total</>}
             </p>
           </div>
-          {accounts.length > 0 && <AddDemoBank variant="ghost" label="Add account" />}
+          {!user?.preview && accounts.length > 0 && <AddDemoBank variant="ghost" label="Add account" />}
         </div>
         {accounts.length ? (
           <div className="bank-account-grid">
             {accounts.map((account) => (
-              <BankCard key={account.id} account={account} />
+              <BankCard key={account.id} account={account} preview={user?.preview} />
             ))}
           </div>
         ) : (

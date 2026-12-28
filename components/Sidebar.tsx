@@ -10,7 +10,7 @@ import { useEffect, useState } from "react";
 import Footer from "./Footer";
 import AddDemoBank from "./AddDemoBank";
 
-const Sidebar = ({ user }: { user: { email: string; firstName: string; lastName: string; name: string } }) => {
+const Sidebar = ({ user }: { user: { preview?: boolean; email: string; firstName: string; lastName: string; name: string } }) => {
   const pathname = usePathname();
   const [isCollapsed, setIsCollapsed] = useState(false);
 
@@ -85,7 +85,7 @@ const Sidebar = ({ user }: { user: { email: string; firstName: string; lastName:
           );
         })}
 
-        <AddDemoBank variant="sidebar" collapsed={isCollapsed} />
+        {!user.preview && <AddDemoBank variant="sidebar" collapsed={isCollapsed} />}
       </nav>
 
       <Footer user={user} collapsed={isCollapsed} />

@@ -24,6 +24,12 @@ export default async function RootLayout({
             <MobileNav user={loggedIn} />
           </div>
         </div>
+        {loggedIn.preview && (
+          <div className="flex shrink-0 items-center justify-between gap-2 bg-blue-50 px-5 py-2 text-sm text-blue-950 sm:px-8">
+            <span>Read-only demo · Sample data</span>
+            <a className="shrink-0 font-semibold underline underline-offset-4" href="/sign-up">Create account</a>
+          </div>
+        )}
         {children}
       </div>
     </main>

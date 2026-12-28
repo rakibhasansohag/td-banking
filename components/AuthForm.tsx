@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { signIn, signUp } from "@/lib/actions/auth.actions";
+import { signIn, signUp, startPreview } from "@/lib/actions/auth.actions";
 import { authFormSchema } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Form } from "@/components/ui/form";
@@ -16,13 +16,14 @@ export default function AuthForm({ type }: { type: "sign-in" | "sign-up" }) {
   const router = useRouter();
   const register = type === "sign-up";
   const [pending, setPending] = useState(false);
+  const [previewing, setPreviewing] = useState(false);
   const form = useForm({
     resolver: zodResolver(authFormSchema(type)),
     defaultValues: { firstName: "", lastName: "", email: "", password: "" },
   });
 
   const submit = form.handleSubmit(async ({ email, password, firstName, lastName }) => {
-    if (pending) return;
+    if (pending || previewing) return;
     setPending(true);
     try {
       if (register) {
@@ -63,12 +64,33 @@ export default function AuthForm({ type }: { type: "sign-in" | "sign-up" }) {
           {form.formState.errors.root && (
             <p role="alert" className="text-sm text-red-700">{form.formState.errors.root.message}</p>
           )}
-          <Button type="submit" disabled={pending} className="h-12 w-full gap-2 rounded-lg bg-blue-700 text-base font-semibold text-white hover:bg-blue-800 focus-visible:ring-blue-600">
+          <Button type="submit" disabled={pending || previewing} className="h-12 w-full gap-2 rounded-lg bg-blue-700 text-base font-semibold text-white hover:bg-blue-800 focus-visible:ring-blue-600">
             {pending && <Loader2 size={18} className="motion-safe:animate-spin" aria-hidden />}
             {register ? (pending ? "Creating account…" : "Create account") : (pending ? "Signing in…" : "Sign in")}
           </Button>
         </form>
       </Form>
+      {!register && (
+        <div className="mt-3">
+          <Button type="button" variant="outline" disabled={pending || previewing}
+            className="h-12 w-full rounded-lg border-blue-200 text-base font-semibold text-blue-800 hover:bg-blue-50 focus-visible:ring-blue-600"
+            onClick={async () => {
+              setPreviewing(true);
+              form.clearErrors();
+              try {
+                await startPreview();
+                router.replace("/");
+                router.refresh();
+              } catch {
+                setPreviewing(false);
+                form.setError("root", { message: "Couldn’t open the demo. Please try again." });
+              }
+            }}>
+            {previewing ? "Opening demo…" : "Try the demo"}
+          </Button>
+          <p className="mt-2 text-center text-xs text-gray-600">Explore sample accounts without signing up.</p>
+        </div>
+      )}
       <p className="mt-6 text-center text-sm text-gray-600">
         {register ? "Already have an account?" : "New to TD Banking?"}{" "}
         <Link href={register ? "/sign-in" : "/sign-up"} className="font-semibold text-blue-700 underline-offset-4 hover:underline">
