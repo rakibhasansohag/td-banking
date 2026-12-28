@@ -1,6 +1,6 @@
 import MobileNav from "@/components/MobileNav";
 import DemoBar from "@/components/DemoBar";
-import { getDemoBanking } from "@/lib/demo";
+import { demoTimeRemaining } from "@/lib/demo";
 import Sidebar from "@/components/Sidebar";
 import { getLoggedInUser } from "@/lib/actions/auth.actions";
 import Image from "next/image";
@@ -26,7 +26,7 @@ export default async function RootLayout({
             <MobileNav user={loggedIn} />
           </div>
         </div>
-        {loggedIn.preview && <DemoBar remainingMs={(await getDemoBanking()).expiresAt - Date.now()} />}
+        {loggedIn.preview && <DemoBar remainingMs={await demoTimeRemaining()} />}
         {children}
       </div>
     </main>

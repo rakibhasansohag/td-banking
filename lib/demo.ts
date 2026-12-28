@@ -50,6 +50,11 @@ export async function getDemoBanking() {
   return sampleBanking(await readDemo());
 }
 
+export async function demoTimeRemaining() {
+  const { expiresAt } = await readDemo();
+  return Math.max(0, expiresAt - Date.now());
+}
+
 export async function getDemoRecipients() {
   return demoRecipients(await readDemo());
 }
