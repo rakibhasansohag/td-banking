@@ -1,5 +1,6 @@
 "use server";
 
+import { transferDemoFunds } from "../demo";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
@@ -34,10 +35,11 @@ function messageFor(error: unknown): string {
     case "ACCOUNT_NOT_FOUND": return "Choose one of your accounts as the source.";
     case "RECIPIENT_NOT_FOUND": return "That recipient share code was not found.";
     case "RECIPIENT_EMAIL_MISMATCH": return "The share code and recipient email do not match.";
-    case "SELF_TRANSFER": return "Choose an account owned by someone else.";
+    case "SELF_TRANSFER": return "Choose a different account.";
     case "INSUFFICIENT_FUNDS": return "This account does not have enough funds for that transfer.";
     case "INVALID_AMOUNT": return "Enter a valid positive amount with up to two decimal places.";
     case "IDEMPOTENCY_CONFLICT": return "This transfer attempt was already used with different details. Please retry the form.";
+    case "DEMO_FULL": return "Reset the demo to make more transfers.";
     default: return "Transfer could not be completed. Please try again.";
   }
 }
@@ -48,10 +50,9 @@ export async function submitBankingTransfer(input: unknown): Promise<TransferAct
 
   try {
     const user = await getLoggedInUser();
-    if (!user || user.preview) return { ok: false, message: "Sign in before sending a transfer." };
+    if (!user) return { ok: false, message: "Sign in before sending a transfer." };
 
-    const db = getDatabase();
-    const { transferId } = await transferFunds(db, {
+    const transfer = {
       ownerUserId: user.$id,
       sourceAccountId: parsed.data.sourceAccountId,
       recipientCode: parsed.data.recipientCode,
@@ -59,7 +60,10 @@ export async function submitBankingTransfer(input: unknown): Promise<TransferAct
       amountCents: parseAmountCents(parsed.data.amount),
       idempotencyKey: parsed.data.idempotencyKey,
       note: parsed.data.note || undefined,
-    });
+    };
+    const { transferId } = user.preview
+      ? await transferDemoFunds(transfer)
+      : await transferFunds(getDatabase(), transfer);
 
     revalidatePath("/");
     revalidatePath("/payment-transfer");

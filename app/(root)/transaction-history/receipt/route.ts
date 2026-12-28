@@ -1,15 +1,16 @@
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
+import { getDemoReceipt } from "@/lib/demo";
 import { getLoggedInUser } from "@/lib/actions/auth.actions";
 import { getDatabase } from "@/lib/database";
 import { formatAmount } from "@/lib/utils";
 
 export async function GET(request: Request) {
   const user = await getLoggedInUser();
-  if (!user || user.preview) return new Response(null, { status: 401 });
+  if (!user) return new Response(null, { status: 401 });
   const id = new URL(request.url).searchParams.get("id");
-  if (!id || !/^[0-9a-f-]{36}$/i.test(id)) return new Response(null, { status: 404 });
+  if (!id || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id)) return new Response(null, { status: 404 });
 
-  const result = await getDatabase().query<{
+  const transfer = user.preview ? await getDemoReceipt(id) : (await getDatabase().query<{
     amount_cents: string; created_at: Date; source_mask: string; destination_mask: string;
   }>(`
     SELECT t.amount_cents, t.created_at, s.mask AS source_mask, d.mask AS destination_mask
@@ -17,8 +18,7 @@ export async function GET(request: Request) {
     JOIN banking_accounts s ON s.id = t.source_account_id
     JOIN banking_accounts d ON d.id = t.destination_account_id
     WHERE t.id = $1 AND (s.owner_user_id = $2 OR d.owner_user_id = $2)
-  `, [id, user.$id]);
-  const transfer = result.rows[0];
+  `, [id, user.$id])).rows[0];
   if (!transfer) return new Response(null, { status: 404 });
 
   const pdf = await PDFDocument.create();

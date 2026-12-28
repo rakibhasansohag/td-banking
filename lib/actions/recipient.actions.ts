@@ -1,5 +1,6 @@
 "use server";
 
+import { getDemoRecipients } from "../demo";
 import { getLoggedInUser } from "@/lib/actions/auth.actions";
 import { getDatabase } from "@/lib/database";
 
@@ -8,9 +9,14 @@ export type TransferRecipient = { email: string; code: string; mask: string };
 export async function searchTransferRecipients(query: string): Promise<TransferRecipient[]> {
   if (typeof query !== "string" || query.length > 254) return [];
   const term = query.trim().toLowerCase();
-  if (term.length < 2) return [];
+  if (term.length === 1) return [];
   const user = await getLoggedInUser();
-  if (!user || user.preview) return [];
+  if (!user) return [];
+  if (user.preview) {
+    return (await getDemoRecipients()).filter(r =>
+      r.email.includes(term) || r.code.toLowerCase().includes(term)
+    ).slice(0, term ? 6 : 5);
+  }
 
   const result = await getDatabase().query<TransferRecipient>(`
     SELECT recipient.email, destination.share_code AS code, destination.mask
@@ -22,6 +28,6 @@ export async function searchTransferRecipients(query: string): Promise<TransferR
       AND (strpos(lower(recipient.email), $2) > 0 OR strpos(lower(destination.share_code), $2) > 0)
     GROUP BY recipient.email, destination.share_code, destination.mask
     ORDER BY max(transfer.created_at) DESC, destination.share_code
-    LIMIT 6`, [user.$id, term]);
+    LIMIT $3`, [user.$id, term, term ? 6 : 5]);
   return result.rows;
 }
