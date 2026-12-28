@@ -48,7 +48,7 @@ export async function submitBankingTransfer(input: unknown): Promise<TransferAct
 
   try {
     const user = await getLoggedInUser();
-    if (!user) return { ok: false, message: "Sign in before sending a transfer." };
+    if (!user || user.preview) return { ok: false, message: "Sign in before sending a transfer." };
 
     const db = getDatabase();
     await transferFunds(db, {

@@ -17,7 +17,7 @@ export async function addDemoBankAccount(accountIdempotencyKey: string, options?
     throw new Error("Invalid account request. Please try again.");
   }
   const user = await getLoggedInUser();
-  if (!user) throw new Error("Sign in to add a demo bank account.");
+  if (!user || user.preview) throw new Error("Sign in to add a demo bank account.");
   const parsed = demoAccountOptions.safeParse(options ?? {});
   if (!parsed.success) throw new Error("Choose valid demo account details and try again.");
 

@@ -10,7 +10,7 @@ export async function searchTransferRecipients(query: string): Promise<TransferR
   const term = query.trim().toLowerCase();
   if (term.length < 2) return [];
   const user = await getLoggedInUser();
-  if (!user) return [];
+  if (!user || user.preview) return [];
 
   const result = await getDatabase().query<TransferRecipient>(`
     SELECT recipient.email, destination.share_code AS code, destination.mask

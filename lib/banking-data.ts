@@ -1,3 +1,4 @@
+import { sampleBanking, previewActive } from "./demo";
 import "server-only";
 
 import { getDatabase } from "@/lib/database";
@@ -19,6 +20,7 @@ export type UiTransaction = BankingActivity & {
 export type CashFlowDay = { day: string; moneyIn: number; moneyOut: number };
 
 export async function getWeeklyCashFlow(ownerUserId: string): Promise<CashFlowDay[]> {
+  if (await previewActive()) return sampleBanking().days;
   const result = await getDatabase().query<{ day: string; incoming: string; outgoing: string }>(`
     WITH period AS (
       SELECT (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Dhaka')::date AS today
@@ -52,6 +54,7 @@ export async function getBankingPageData() {
   const user: AuthUserView | null = await getLoggedInUser();
   if (!user) return { user: null, accounts: [] as BankingAccount[] };
 
+  if (user.preview) return { user, accounts: sampleBanking().accounts };
   const db = getDatabase();
   const accounts = await listBankingAccounts(db, user.$id);
   return { user, accounts };
@@ -68,8 +71,10 @@ export async function getAccountActivityPage({
   page?: number;
   limit?: number;
 }) {
-  const db = getDatabase();
-  const result = await listAccountActivity(db, { ownerUserId, accountId, page, limit });
+  const result = await previewActive()
+    ? { page: 1, totalPages: 1, transactions: sampleBanking().activity.filter(row =>
+        !accountId || !["checking", "savings"].includes(accountId) || row.accountId === accountId) }
+    : await listAccountActivity(getDatabase(), { ownerUserId, accountId, page, limit });
   return {
     ...result,
     transactions: result.transactions.map((transaction) => ({
